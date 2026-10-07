@@ -50,7 +50,7 @@ python3 -m http.server 5041 --directory public
 - Pages プロジェクト名は **`worldtime`**(2026-10-07 作成)。配信 URL は https://worldtime-2e1.pages.dev/ 。
 - 認証情報は環境変数 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`、または `~/.config/cloudflare/pages.env`(weather と共用)。
 - 内容ハッシュで差分アップロードされるため、2 回目以降は変更ファイルのみ送られます。`_redirects` はルート直下に置けば Pages のルールとして登録されます。
-- DNS 切替(www.time-j.net / time-j.net のカスタムドメインを `worldtime` プロジェクトに付け替え)は運用者自身が実行します。
+- DNS 切替(www.time-j.net / time-j.net のカスタムドメインを `worldtime` プロジェクトに付け替え)は運用者自身が実行します。手順は下記「本番切替」。
 - Cloudflare Pages の 1 デプロイあたりのファイル上限は 20,000(現状約780ファイルで余裕あり)。
 
 ## ディレクトリ構成
@@ -66,6 +66,20 @@ python3 -m http.server 5041 --directory public
 | `data/`, `public/` | 生成物(Git 管理外) |
 
 設計方針・決定事項は [DESIGN.md](DESIGN.md) を参照してください。
+
+## 本番切替(time-j.net → Pages `worldtime`)
+
+Pages 用 API トークンには DNS 権限が無いため、以下は Cloudflare ダッシュボードで行います(2026-10-07 時点で未実施。旧 C# 版が www.time-j.net で応答中)。
+
+1. **Workers & Pages → worldtime → Custom domains → Set up a custom domain** で `www.time-j.net` を追加。ゾーンが同一アカウントなので、既存の www レコード(旧サーバー向け)を Pages 向け CNAME(`worldtime-2e1.pages.dev`)に置き換える確認が出る → 承認。
+2. 同じく `time-j.net`(apex)を追加。apex は CNAME フラット化で自動設定される。
+3. **ドメイン → time-j.net → Rules → Redirect Rules** で apex → www の恒久リダイレクトを作成(正規 URL は `https://www.time-j.net/`、canonical もそちらを指している):
+   - 条件: Hostname equals `time-j.net`
+   - 動作: Dynamic redirect、式 `concat("https://www.time-j.net", http.request.uri.path)`、ステータス 301、Preserve query string オン
+   - Pages の `_redirects` はドメイン単位のリダイレクトに非対応のため、この方法が必要。
+4. 確認: `curl -sI https://www.time-j.net/` の `cf-cache-status` が `DYNAMIC` でなくなり、HTML に `G-NDMMVEGBQ4`(GA4)が含まれれば新サイト。`curl -sI https://time-j.net/` が 301 で www に飛ぶこと。
+5. 切替後: AdSense 管理画面で time-j.net の自動広告をオフ(DESIGN.md K9)、旧サーバー停止。
+6. weather 側: `../weather/WeatherStatic/fetch_world.py` を cron に追加してデプロイすると、都市ページの天気欄と天気地図の気温が表示される(それまでは非表示で縮退)。
 
 ## 天気データ(Phase 4)
 
