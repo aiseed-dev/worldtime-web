@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = Path("/home/saki/dev/weather/WeatherStatic/master/world_cities.json")
+OUT = ROOT.parent / "weather" / "WeatherStatic" / "master" / "world_cities.json"  # 姉妹リポジトリ(~/dev/weather)
 
 
 def main():

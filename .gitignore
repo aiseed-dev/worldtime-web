@@ -10,3 +10,4 @@ __pycache__/
 # 環境固有
 .DS_Store
 secrets.json
+/.claude/

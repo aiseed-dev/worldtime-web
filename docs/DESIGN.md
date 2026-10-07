@@ -70,7 +70,7 @@ WeatherStatic / ecitizen と同じ二層分離 + クライアント層:
 
 - 言語: Python 3(生成系)+ vanilla JS(クライアント)。フレームワーク不使用。
 - CSS: Bootstrap / jQuery / bower 全廃。自前 CSS Grid/Flexbox(eCitizen K1 と同方針)。
-- データ処理は必ずローカル(eCitizen で確立した原則)。ビルドはローカル、デプロイは wrangler / cf-publish。
+- データ処理は必ずローカル(eCitizen で確立した原則)。ビルドはローカル、デプロイは cf-publish(wrangler は使わない)。
 - ホスティング: **Cloudflare Pages** を提案(eCitizen K7 と統一。未決 D7)。
 - ファイル数見積り: 都市 516 + 国 ~250 + 地域 ~10 + ブログ ~330 + その他 ≒ **1,200 ページ前後**。Pages の 20,000 上限に対し余裕十分。
 
@@ -178,7 +178,7 @@ WeatherStatic / ecitizen と同じ二層分離 + クライアント層:
 - **Phase 2: ツール群・記事** — Meeting(会議時間計算)、Uc 一式(Dst、NewYear カウントダウン、GMT/UTC、World-Countries 等)、Country ページ
 - **Phase 3: (消滅)** — ブログは K4 で廃止決定(/wp/* は 410、発信は Facebook)
 - **Phase 4: 動的データ系** — 天気予報・METAR・為替。**weather.time-j.net 側の API 設計が決まってから検討(K3-2)**。それまで凍結
-- **Phase 5: 仕上げ** — **実装完了(2026-07-07)**: sitemap.xml(753 URL)、robots.txt、404.html(廃止ページの案内兼用)、canonical+OGP 全ページ、Wikipedia リンク全516件検証(改名4件を WIKI_FIXES で修正)。**410 は Cloudflare Pages の _redirects が非対応のためカスタム 404 で代替**(インデックス除去効果は同等)。残るは本番切替のみ(ユーザー作業): Pages プロジェクト作成・両サイトデプロイ・DNS 切替・AdSense 自動広告オフ・weather cron 追加
+- **Phase 5: 仕上げ** — **実装完了(2026-07-07)**: sitemap.xml(753 URL)、robots.txt、404.html(廃止ページの案内兼用)、canonical+OGP 全ページ、Wikipedia リンク全516件検証(改名4件を WIKI_FIXES で修正)。**410 は Cloudflare Pages の _redirects が非対応のためカスタム 404 で代替**(インデックス除去効果は同等)。**2026-10-07: Pages プロジェクト `worldtime` を作成し cf-publish で初回デプロイ(https://worldtime-2e1.pages.dev/、778ファイル)。全ページ・リダイレクト・404 を実機確認済み。** 残り(ユーザー作業): DNS 切替(www.time-j.net → worldtime)・AdSense 自動広告オフ・weather 側の world_cities.json 生成と fetch_world.py の cron 追加(現状 weather.time-j.net/data/world/ は未配信のため天気欄は非表示で縮退中)
 
 各フェーズ完了時に承認を得てから次へ(eCitizen と同運用)。
 
@@ -212,7 +212,7 @@ WeatherStatic / ecitizen と同じ二層分離 + クライアント層:
 | **K3** | 2026-07-06 | 天気予報・METAR/TAF・為替レートは**後で詳しく検討**(保留)。Phase 1-2 はこれらなしで進められる構成とし、Location ページは検討結果が出てから欄を追加できるテンプレート構造にしておく。検討時の材料: Open-Meteo(CORS・キー不要)、yr.no ToS の User-Agent 制約、aviationweather.gov API の CORS 可否、ローカルバッチ+データのみデプロイ方式、metar DB の資産(空港マスター等) |
 | **K3-2** | 2026-07-07 | Phase 4(天気予報・METAR/TAF)は **weather.time-j.net(Weather/WeatherStatic)側でどういう API(静的 JSON 等)を提供するかを決めてから、それに合わせて検討する**(ユーザー方針)。worldtime 側から気象 API を直接叩くのではなく、weather 側が配信するデータを利用する構想。Weather 側の API 設計時に worldtime の必要データ(都市別予報・METAR)を要件として持ち込むこと |
 | **K4** | 2026-07-06 | ブログ(/wp 一式)は**廃止**(410)。今後の発信は **Facebook** で対応。ただし **/Uc/ ディレクトリの記事(Dst、GMT/UTC 解説等)は必要なので維持**し、静的生成の対象とする |
-| **K5** | 2026-07-06 | ホスティングは **Cloudflare Pages**(eCitizen と統一)。ビルドはローカル、wrangler pages deploy。time-j.net の DNS 切替はユーザー作業 |
+| **K5** | 2026-07-06 | ホスティングは **Cloudflare Pages**(eCitizen と統一)。ビルドはローカル、デプロイは cf-publish(2026-10-07 に wrangler から変更、ユーザー指示)。time-j.net の DNS 切替はユーザー作業 |
 | **K6** | 2026-07-06 | フォントは **BIZ UD 系優先のシステムフォントスタック**(webフォントのセルフホストはしない)。例: `"BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Noto Sans CJK JP", sans-serif`。Windows 10+ は BIZ UD 内蔵、他 OS は各システムフォントへフォールバック |
 | **K7** | 2026-07-06 | Google Analytics は **GA4 測定 ID `G-NDMMVEGBQ4`**(ストリーム: www.time-j.net、ストリーム ID 5829281162)+ gtag.js を全ページ共通レイアウトに設置。旧 `UA-16580464-1`(analytics.js)は廃止 |
 | **K8** | 2026-07-06 | Google AdSense は現行と同じ **`ca-pub-1546885182692889`** を継続使用。広告ユニットはレスポンシブ形式で作り直し、配置は Phase 1 テンプレート実装時に決定(D10)。旧サイトの 15 スロット ID は流用せず参考扱い |

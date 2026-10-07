@@ -3,7 +3,8 @@
 ## 前提
 
 - Python 3.12 以降
-- 一次データとして旧サイトのリポジトリ `/home/saki/dev/WorldTimeCore` の `WorldTimeCore/App_Data/` を参照します(パスは `timejlib/masters.py` の `APP_DATA` 定数)。マスター(都市・タイムゾーン・国の TSV、備考辞書 JSON、気候 JSON)を編集する場合も現状はそちらを編集します。
+- マスター(都市・タイムゾーン・国の TSV、備考辞書 JSON、気候 JSON)はリポジトリ内 `masters/` にあります(2026-07-07 に旧リポジトリ WorldTimeCore の App_Data から取込済み。パスは `timejlib/masters.py` の `APP_DATA` 定数)。編集はここで直接行います。
+- `requirements.txt` の `tzdata` は必須です。Ubuntu 24.04 以降はシステムの zoneinfo に旧リンク名(Antarctica/South_Pole 等)が無く、`generate.py` が失敗するため、pip の tzdata パッケージにフォールバックさせています。
 - 初回のみ仮想環境を作成:
 
 ```bash
@@ -38,14 +39,19 @@ python3 -m http.server 5041 --directory public
 
 ## デプロイ(Cloudflare Pages)
 
-ビルドはローカルで行い、`public/` を wrangler で直接デプロイします(Git 連携は使いません)。
+ビルドはローカルで行い、`public/` を [cf-publish](https://github.com/aiseed-dev/cf-publish)(Python 製、wrangler/Node.js 不要)で直接デプロイします(Git 連携は使いません)。
 
 ```bash
-wrangler pages deploy public --project-name <プロジェクト名>
+./.venv/bin/pip install cf-publish          # 初回のみ
+./.venv/bin/cf-publish public --project worldtime --dry-run   # 送信内容の確認
+./.venv/bin/cf-publish public --project worldtime             # 本番(main)へデプロイ
 ```
 
-- デプロイ・DNS 切替などの外部公開操作は運用者自身が実行します。
-- Cloudflare Pages の 1 デプロイあたりのファイル上限は 20,000(現状約770ファイルで余裕あり)。
+- Pages プロジェクト名は **`worldtime`**(2026-10-07 作成)。配信 URL は https://worldtime-2e1.pages.dev/ 。
+- 認証情報は環境変数 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`、または `~/.config/cloudflare/pages.env`(weather と共用)。
+- 内容ハッシュで差分アップロードされるため、2 回目以降は変更ファイルのみ送られます。`_redirects` はルート直下に置けば Pages のルールとして登録されます。
+- DNS 切替(www.time-j.net / time-j.net のカスタムドメインを `worldtime` プロジェクトに付け替え)は運用者自身が実行します。
+- Cloudflare Pages の 1 デプロイあたりのファイル上限は 20,000(現状約780ファイルで余裕あり)。
 
 ## ディレクトリ構成
 
@@ -64,7 +70,7 @@ wrangler pages deploy public --project-name <プロジェクト名>
 ## 天気データ(Phase 4)
 
 - Location ページの「現在の天気」(METAR)と「天気予報」(met.no)は、**WeatherStatic 側が生成する `weather.time-j.net/data/world/` の静的 JSON** をブラウザが直接 fetch します(assets/js/weather.js)。worldtime のビルドには天気データは不要です。
-- 取得バッチは `/home/saki/dev/weather/WeatherStatic/fetch_world.py`(cron はそちらの運用)。スキーマは WeatherStatic の DATA_CONTRACT.md「world」節を参照。
+- 取得バッチは `../weather/WeatherStatic/fetch_world.py`(cron はそちらの運用)。対象都市マスター `WeatherStatic/master/world_cities.json` は本リポジトリの `tools/export_world_cities.py` が `data/locations.json` から生成します(build_data.py の後に実行)。スキーマは WeatherStatic の DATA_CONTRACT.md「world」節を参照。
 - **ローカルで天気欄を確認する場合**: weather.js は localhost では同一オリジンの `/data/world/` を見るので、
   `cp -r ../weather/WeatherStatic/public/data/world public/data/world`
   で最新データをコピーしてください(public/ は再生成で消えるため、必要なときに都度コピー)。
