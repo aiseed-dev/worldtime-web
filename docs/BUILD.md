@@ -79,7 +79,7 @@ Pages 用 API トークンには DNS 権限が無いため、以下は Cloudflar
    - Pages の `_redirects` はドメイン単位のリダイレクトに非対応のため、この方法が必要。
 4. 確認: `curl -sI https://www.time-j.net/` の `cf-cache-status` が `DYNAMIC` でなくなり、HTML に `G-NDMMVEGBQ4`(GA4)が含まれれば新サイト。`curl -sI https://time-j.net/` が 301 で www に飛ぶこと。
 5. 切替後: AdSense 管理画面で time-j.net の自動広告をオフ(DESIGN.md K9)、旧サーバー停止。
-6. weather 側: `../weather/WeatherStatic/fetch_world.py` を cron に追加してデプロイすると、都市ページの天気欄と天気地図の気温が表示される(それまでは非表示で縮退)。
+6. weather 側: `../weather/WeatherStatic/fetch_world.py` を cron に追加してデプロイすると、都市ページの天気欄が表示される(それまでは非表示で縮退)。
 
 ## 天気データ(Phase 4)
 

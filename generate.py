@@ -520,35 +520,6 @@ def main():
             ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8")
 
-    # ---- 世界の天気地図 ----
-    base_svg = (ROOT / "assets" / "img" / "worldmap-base.svg").read_text(encoding="utf-8")
-    markers = []
-    for l in locations:
-        if l["lat"] is None or l["lng"] is None:
-            continue
-        x = round((l["lng"] + 180) / 360 * 1000, 1)
-        y = round((90 - l["lat"]) / 180 * 500, 1)
-        label = (f'<text class="lbl" x="{x + 2.2}" y="{y - 1.4}">{l["name"]}</text>'
-                 if l["area_show"] > 0 else "")
-        markers.append(
-            f'<a href="/WorldTime/Location/{l["id"]}" data-p="{l["id"]}" '
-            f'data-x="{x}" data-y="{y}">'
-            f'<circle class="ct" cx="{x}" cy="{y}" r="1.5"/>'
-            f'<title>{l["name"]}({l["country"]})</title>{label}</a>')
-    map_svg = base_svg.replace('<g id="cities"></g>',
-                               '<g id="cities">' + "".join(markers) + "</g>")
-    render(
-        "map.html.j2",
-        "WorldTime/Map/index.html",
-        title=f"世界の天気地図 - 世界の都市の現在の気温 - {SITE}",
-        header="世界の天気地図",
-        description="世界の都市の現在の気温を地図上に表示。都市をクリックすると時差と現在時刻のページを開きます。",
-        breadcrumb=[{"label": "世界時計", "url": "/"},
-                    {"label": "世界の天気地図", "url": None}],
-        map_svg=map_svg,
-    )
-    n_pages += 1
-
     # ---- Uc 記事 ----
     for tmpl_name, url_path, title in UC_PAGES:
         body = (ROOT / "templates" / "pages" / "uc" / f"{tmpl_name}.html").read_text(encoding="utf-8")
@@ -605,8 +576,7 @@ def main():
             '<ul><li><a href="/">世界時計 トップ</a></li>'
             '<li><a href="/Search">都市の検索</a></li>'
             '<li><a href="/WorldTime/LocationIndex">都市一覧</a> / '
-            '<a href="/WorldTime/ListOfCountries">国一覧</a></li>'
-            '<li><a href="/WorldTime/Map">世界の天気地図</a></li></ul>'),
+            '<a href="/WorldTime/ListOfCountries">国一覧</a></li></ul>'),
     )
     # /404.html は sitemap から除外するため n_pages に数えない
 

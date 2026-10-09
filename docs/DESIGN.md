@@ -244,7 +244,7 @@ WeatherStatic / ecitizen と同じ二層分離 + クライアント層:
 - **worldtime 側**: locations.json に icao/forecast を追加、Location テンプレートに「現在の天気」「天気予報」セクション(該当都市のみ、`hidden` 初期状態)、`assets/js/weather.js`(METAR→天気/気温/湿度(Magnus式)/風の日本語表示、met.no symbol_code→日本語マップ、日付は Temporal で現地時刻表示、出典表記付き、取得失敗時は欄非表示)。localhost では同一オリジン `/data/world/` を参照(ローカル検証用)。
 - 検証済み: ロンドン(METAR 快晴25°C+8日予報+出典表記)、東京(METAR のみ・予報欄なし)、コンソールエラーなし。
 - データ補正: Europe/Uzhgorod・Europe/Zaporozhye を Europe/Kyiv に正規化(tzdb 2022b の統合、システム tzdata に旧 ID が無くビルド失敗したため)。WeatherStatic の venv に tzdata パッケージを追加。
-- **世界の天気地図**(/WorldTime/Map、2026-07-07 ユーザー発案「マスターを置くだけでなく地図に」): 実装方式は点データ向きの「自前 SVG 基図+一括 map.json」を採用(タイルピラミッドは将来 ECMWF の面データを描く段階で)。基図は Natural Earth 由来のパブリックドメイン GeoJSON から `tools/build_worldmap.py` が生成(assets/img/worldmap-base.svg、121KB、コミット対象)。generate.py が516都市のマーカー(都市ページへのリンク+ズームで出る都市名ラベル)を焼き込み、map.js が weather 側 `/data/world/map.json`(fetch_world.py が組み立て、362都市)から気温を色分け表示。ホイール/ドラッグ/ボタンでズーム・パン。気温が取れなくても地図とリンクは機能する。
+- **世界の天気地図**(/WorldTime/Map): 2026-07-07 に自前 SVG 基図+weather 側 map.json で実装したが、**2026-10-09 に廃止(ユーザー判断「地図はもうやめる」)**。map.html.j2・map.js・worldmap-base.svg・tools/build_worldmap.py と weather 側の map.json 組み立てを削除。/WorldTime/Map は 404。
 - **運用(ユーザー作業)**: weather 側 cron に fetch_world.py を追加、weather と worldtime 両サイトのデプロイ。
 
 ### 旧サイトからの意図的な逸脱
