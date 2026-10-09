@@ -141,7 +141,9 @@ def load_locations(countries):
             "genzone": TZ_ALIASES.get(r["現ゾーン"].strip(), r["現ゾーン"].strip()),
             "wmo": r["wmo"].strip(),
             "icao": r["観測値id"].strip() if _to_int(r["観測値"]) == 1 else "",
-            "forecast": _to_int(r["天気予報"]) in (1, 2, 3),
+            # 天気予報は日本以外の全都市が対象。日本域は気象業務法の線引きとして
+            # 意図的に空にする(K12、2026-10-09)。旧 天気予報 列(112都市)は使わない
+            "forecast": a2 != "JP",
             "note": notes.get(pid, ""),
         })
     return locations
