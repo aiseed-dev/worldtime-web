@@ -112,6 +112,21 @@ UC_PAGES = [
     ("Link", "Uc/Link", "タイムゾーンに関する関係リンクについて"),
 ]
 
+# 旧サイトの小文字 URL → 静的版の正式パス(_redirects へ 301)
+LEGACY_LOWERCASE = [
+    ("/about", "About"),
+    ("/privacypolicy", "PrivacyPolicy"),
+    ("/uc", "Uc"),
+    ("/uc/dst", "Uc/Dst"),
+    ("/uc/gmt-utc", "Uc/GmtUtc"),
+    ("/uc/newyear", "Uc/NewYear"),
+    ("/uc/news", "Uc/News"),
+    ("/uc/world-countries", "Uc/WorldCountries"),
+    ("/uc/link", "Uc/Link"),
+    ("/Uc/Gmt-Utc", "Uc/GmtUtc"),
+    ("/Uc/World-Countries", "Uc/WorldCountries"),
+]
+
 AIUEO_ROWS = [
     ("あ行", "あいうえお"), ("か行", "かきくけこ"), ("さ行", "さしすせそ"),
     ("た行", "たちつてと"), ("な行", "なにぬねの"), ("は行", "はひふへほ"),
@@ -541,6 +556,12 @@ def main():
     for a2 in COUNTRY_SHORTCUTS:
         redirects.append(f"/WorldTime/{a2} /WorldTime/Country/{a2} 301")
     redirects.append("/Region/* /WorldTime/Area/:splat 301")
+    # 旧サイト(ASP.NET)は URL の大文字小文字を区別せず、ナビは小文字で張っていた
+    # (/about/、/uc/dst/ 等。2026-10-22 のクロールで確認)。Pages の _redirects は
+    # 大文字小文字を区別するので、正式パスと衝突せずループもしない(実測済み)
+    for old_path, new_path in LEGACY_LOWERCASE:
+        for variant in (old_path, old_path + "/"):
+            redirects.append(f"{variant} /{new_path} 301")
     (PUBLIC / "_redirects").write_text("\n".join(redirects) + "\n", encoding="utf-8")
 
     # ---- 静的ページ ----

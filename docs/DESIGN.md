@@ -249,6 +249,27 @@ WeatherStatic / ecitizen と同じ二層分離 + クライアント層:
 - **世界の天気地図**(/WorldTime/Map): 2026-07-07 に自前 SVG 基図+weather 側 map.json で実装したが、**2026-10-09 に廃止(ユーザー判断「地図はもうやめる」)**。map.html.j2・map.js・worldmap-base.svg・tools/build_worldmap.py と weather 側の map.json 組み立てを削除。/WorldTime/Map は 404。
 - **運用(ユーザー作業)**: weather 側 cron に fetch_world.py を追加、weather と worldtime 両サイトのデプロイ。
 
+### 旧サイトとのページ突き合わせ(2026-10-22)
+
+旧サイト www.time-j.net を幅優先でクロール(取得 794 ページ、リンク先を含め 1,708 URL)し、静的版と突き合わせた。
+
+- **旧サイトで有効だった 781 URL はすべて静的版で 200 に到達**(直接、または _redirects 経由。worldtime-2e1.pages.dev で実測)。都市 498、国 210 + 都市国家リダイレクト 41、地域 11、各種ショートカット、記事、About/PrivacyPolicy を含む。
+- 修正: 旧ナビの小文字 URL(/about/、/privacypolicy/、/uc/…、/uc/gmt-utc/、/uc/world-countries/)は Pages では 404 だったため 301 を追加(generate.py の LEGACY_LOWERCASE)。Pages の _redirects は大文字小文字を区別することを実測で確認済み(ループしない)。
+- 修正: 気候データが空の都市(平壌・ヴィエンチャン)で空の表と「出典: None」のリンク切れが出ていた → 表ごと非表示。出典の機関名だけ・URL だけの都市も崩れないようにした。記事内の旧リンク(/WorldTime/CL、/uc/gmt-utc/、/wp/)を修正。
+- 静的版に無い旧ページ(意図的な廃止または未決):
+
+| 旧 URL | 件数 | 状態 |
+|---|---|---|
+| /Metar、/Metar/{World,Japan,HowToRead,Link} | 5 | 空港の天気セクション。**未決**(データは weather 側 fetch_world で取得可能) |
+| /MetarApp/MetarTaf/{ICAO}、/MetarApp/Metar | 496 | 空港別 METAR/TAF。**未決**(上と一体) |
+| /WorldTime/Weather/Weather36h/{都市} | 384 | 都市別の過去48時間の天気。**未決**(METAR 履歴 API で再現可能) |
+| /wp、/wp/archives/* | 36(リンク分) | ブログ。廃止(K4) |
+| /contacts | 1 | 廃止(K1) |
+| /uc/webwidget | 1 | 廃止(K2) |
+| /careers | 1 | 未生成(旧 robots.txt で除外していた募集ページ) |
+
+- 旧サイトとの挙動差: /WorldTime/Area/Antarctica と /WorldTime/Area/Australia は旧サイトでは国ページ(AQ/AU)へ 302 だったが、静的版は地域ページとして生成している。
+
 ### 旧サイトからの意図的な逸脱
 
 1. Area ページの現在時刻は自動更新に変更(旧は「再読込してください」の静的表示)。

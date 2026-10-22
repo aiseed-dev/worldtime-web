@@ -71,7 +71,7 @@
 </section>
 {% endif %}
 
-{% if climate %}
+{% if climate and climate.series %}
 <h2>気候(平均気温、平均降水量)</h2>
 <div class="scroll-x">
 <table class="wtable climate">
@@ -85,7 +85,10 @@
   </tbody>
 </table>
 </div>
-<p class="muted">出典: <a href="{{ climate.url }}" target="_blank" rel="noopener">{{ climate.institute }}</a></p>
+{% if climate.institute and climate.url %}<p class="muted">出典: <a href="{{ climate.url }}" target="_blank" rel="noopener">{{ climate.institute }}</a></p>
+{% elif climate.institute %}<p class="muted">出典: {{ climate.institute }}</p>
+{% elif climate.url %}<p class="muted">出典: <a href="{{ climate.url }}" target="_blank" rel="noopener">{{ climate.url }}</a></p>
+{% endif %}
 {% endif %}
 
 <h2>位置</h2>
