@@ -4,7 +4,7 @@
 
 - Python 3.12 以降
 - マスター(都市・タイムゾーン・国の TSV、備考辞書 JSON、気候 JSON)はリポジトリ内 `masters/` にあります(2026-07-07 に旧リポジトリ WorldTimeCore の App_Data から取込済み。パスは `timejlib/masters.py` の `APP_DATA` 定数)。編集はここで直接行います。
-- `requirements.txt` の `tzdata` は必須です。Ubuntu 24.04 以降はシステムの zoneinfo に旧リンク名(Antarctica/South_Pole 等)が無く、`generate.py` が失敗するため、pip の tzdata パッケージにフォールバックさせています。
+- ビルドはタイムゾーンの計算をしません(2026-12-05、K16)。時刻・時差・サマータイムはすべてブラウザが内蔵のタイムゾーン情報(Temporal API)で計算するので、ビルド環境の tzdata には依存しません。
 - 初回のみ仮想環境を作成:
 
 ```bash

@@ -7,9 +7,7 @@ import hashlib
 import json
 import re
 import shutil
-from datetime import datetime, timedelta
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
@@ -166,25 +164,6 @@ def load(name):
         return json.load(f)
 
 
-def offset_label(td):
-    """timedelta → '+9' '-3:30' '±0'"""
-    mins = int(td.total_seconds()) // 60
-    if mins == 0:
-        return "±0"
-    sign = "-" if mins < 0 else "+"
-    h, m = divmod(abs(mins), 60)
-    return f"{sign}{h}" + (f":{m:02d}" if m else "")
-
-
-def std_offset(tz):
-    """標準時(1月/7月の小さい方)の UTC オフセット"""
-    z = ZoneInfo(tz)
-    y = datetime.now().year
-    jan = datetime(y, 1, 15, tzinfo=z).utcoffset()
-    jul = datetime(y, 7, 15, tzinfo=z).utcoffset()
-    return min(jan, jul)
-
-
 def wikipedia_link(s):
     """旧 WikipediaLink 相当: [[記事名|表示]] 形式から記事名を取り出す"""
     i = s.find("[[")
@@ -232,7 +211,6 @@ def main():
     for loc in locations:
         tzn = timezones.get(loc["tz"]) or {
             "std": "", "std_name": "", "dst": "", "dst_name": "", "has_dst": 0}
-        so = offset_label(std_offset(loc["tz"]))
         if loc["city_state"] == 1:
             title_base = f'{loc["country"]}の時差と現在時刻'
             crumb_tail = [{"label": loc["country"], "url": None}]
@@ -265,7 +243,6 @@ def main():
             place=loc,
             place_json=place_json,
             tz_static_label=(tzn["std"] + " " + tzn["std_name"]).strip(),
-            std_offset_label=so,
             climate=climate.get(loc["wmo"]) if loc["wmo"] else None,
         )
         n_pages += 1

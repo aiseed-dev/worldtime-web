@@ -1,6 +1,6 @@
 {% extends "base.html.j2" %}
 {% block content %}
-<noscript><p class="noscript-warn">時刻の表示には JavaScript が必要です。このページの標準時は UTC{{ std_offset_label }} です。</p></noscript>
+<noscript><p class="noscript-warn">時刻と時差の表示には JavaScript が必要です(時刻はブラウザ内蔵のタイムゾーン情報で計算しています)。</p></noscript>
 
 <div class="localtime">
   <div class="timenow">
@@ -9,7 +9,7 @@
   </div>
   <ul>
     <li>タイムゾーンの名称: <span id="zname">{{ tz_static_label }}</span></li>
-    <li>協定世界時との時差: <span id="zutc">UTC{{ std_offset_label }}</span></li>
+    <li>協定世界時との時差: <span id="zutc">--</span></li>
     <li>日本時間との時差: <span id="zjst">--</span></li>
   </ul>
   <p id="zdesc"></p>
