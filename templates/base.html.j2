@@ -18,6 +18,9 @@
 <meta property="og:site_name" content="世界時計 - Time-j.net">
 <meta property="og:locale" content="ja_JP">
 {% block head %}{% endblock %}
+{% if ad_kind %}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1546885182692889" crossorigin="anonymous"></script>
+{% endif %}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NDMMVEGBQ4"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -34,6 +37,9 @@ gtag('config', 'G-NDMMVEGBQ4');
       <a href="/WorldTime/LocationIndex">都市一覧</a>
       <a href="/WorldTime/ListOfCountries">国一覧</a>
       <a href="/Search">検索</a>
+      <a href="https://weather.time-j.net/">気温と雨量</a>
+      <a href="https://ecitizen.jp/lc/">市町村情報</a>
+      <a href="https://app.timej.net/?utm_source=time-j.net" class="nav-app">アプリ</a>
     </nav>
   </div>
 </header>
@@ -49,6 +55,10 @@ gtag('config', 'G-NDMMVEGBQ4');
 <main>
 <h1>{{ header }}</h1>
 {% block content %}{% endblock %}
+{% if ad_kind %}
+{% include "_promo.html.j2" %}
+{% include "_ads.html.j2" %}
+{% endif %}
 </main>
 <footer class="site-footer">
   <div class="inner">
@@ -58,5 +68,14 @@ gtag('config', 'G-NDMMVEGBQ4');
   </div>
 </footer>
 {% block scripts %}{% endblock %}
+{% if ad_kind %}
+<script>
+document.querySelectorAll("ins.adsbygoogle").forEach(function (el) {
+  if (el.offsetParent !== null) {   /* 画面幅で非表示のユニットは要求しない */
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+  }
+});
+</script>
+{% endif %}
 </body>
 </html>

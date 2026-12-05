@@ -112,6 +112,21 @@ UC_PAGES = [
     ("Link", "Uc/Link", "タイムゾーンに関する関係リンクについて"),
 ]
 
+# 広告の組合せ(templates/_ads.html.j2)。旧サイトのページ種別ごとの配置に合わせる
+#   detail: 300x250 x2 + 970x90(広い画面のみ)+ 関連コンテンツ
+#   home  : 336x280 + 関連コンテンツ
+#   list  : 336x280(既定。地域・一覧・記事など)
+AD_KIND = {
+    "location.html.j2": "detail",
+    "country.html.j2": "detail",
+    "newyear.html.j2": "detail",
+    "meeting.html.j2": "detail",
+    "home.html.j2": "home",
+}
+
+# 旧サイトでは地域ページではなく国ページへ転送していた地域(302 も旧サイトどおり)
+AREA_TO_COUNTRY = {"Antarctica": "AQ", "Australia": "AU"}
+
 # 旧サイトの小文字 URL → 静的版の正式パス(_redirects へ 301)
 LEGACY_LOWERCASE = [
     ("/about", "About"),
@@ -203,6 +218,7 @@ def main():
 
     def render(template, path, **ctx):
         ctx.setdefault("asset_ver", ASSET_VER)
+        ctx.setdefault("ad_kind", AD_KIND.get(template, "list"))
         url = "https://www.time-j.net/" + path.removesuffix("index.html")
         ctx.setdefault("canonical", url)
         out(path, env.get_template(template).render(**ctx))
@@ -555,6 +571,9 @@ def main():
         redirects.append(f"/WorldTime/Country/{a2} /WorldTime/Location/{target} 301")
     for a2 in COUNTRY_SHORTCUTS:
         redirects.append(f"/WorldTime/{a2} /WorldTime/Country/{a2} 301")
+    for area, a2 in AREA_TO_COUNTRY.items():
+        redirects.append(f"/WorldTime/Area/{area} /WorldTime/Country/{a2} 302")
+        redirects.append(f"/WorldTime/Area/{area}/ /WorldTime/Country/{a2} 302")
     redirects.append("/Region/* /WorldTime/Area/:splat 301")
     # 旧サイト(ASP.NET)は URL の大文字小文字を区別せず、ナビは小文字で張っていた
     # (/about/、/uc/dst/ 等。2026-10-22 のクロールで確認)。Pages の _redirects は
@@ -586,6 +605,7 @@ def main():
     render(
         "page.html.j2",
         "404.html",
+        ad_kind=None,
         title=f"ページが見つかりません - {SITE}",
         header="ページが見つかりません",
         description="お探しのページは見つかりませんでした。",
@@ -602,9 +622,11 @@ def main():
     # /404.html は sitemap から除外するため n_pages に数えない
 
     # ---- sitemap.xml / robots.txt ----
+    redirected = {f"WorldTime/Area/{a}/" for a in AREA_TO_COUNTRY}
     urls = sorted(
-        "https://www.time-j.net/" + str(p.relative_to(PUBLIC)).removesuffix("index.html")
-        for p in PUBLIC.rglob("index.html"))
+        "https://www.time-j.net/" + rel
+        for p in PUBLIC.rglob("index.html")
+        if (rel := str(p.relative_to(PUBLIC)).removesuffix("index.html")) not in redirected)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{u}</loc></url>" for u in urls]
@@ -614,6 +636,8 @@ def main():
         "User-agent: *\nAllow: /\nSitemap: https://www.time-j.net/sitemap.xml\n",
         encoding="utf-8")
     print(f"sitemap.xml: {len(urls)} URL")
+    (PUBLIC / "ads.txt").write_text(
+        "google.com, pub-1546885182692889, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
 
     # ---- 検索用データ ----
     search = [[l["name"], l["aiueo"], l["country"], l["id"]] for l in locations]

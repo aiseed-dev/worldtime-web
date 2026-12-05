@@ -1,0 +1,16 @@
+{# 旧サイトの広告ユニット(スロット ID)と配置をそのまま使う。2026-12 方針: 広告収入を得る #}
+{% set client = "ca-pub-1546885182692889" %}
+<div class="ads" aria-label="広告">
+{% if ad_kind == "detail" %}
+  <div class="ad-pair">
+    <ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px" data-ad-client="{{ client }}" data-ad-slot="4630577267"></ins>
+    <ins class="adsbygoogle ad-wide-only" style="display:inline-block;width:300px;height:250px" data-ad-client="{{ client }}" data-ad-slot="4433284063"></ins>
+  </div>
+  <ins class="adsbygoogle ad-wide-only" style="display:inline-block;width:970px;height:90px" data-ad-client="{{ client }}" data-ad-slot="2258420867"></ins>
+{% else %}
+  <ins class="adsbygoogle" style="display:inline-block;width:336px;height:280px" data-ad-client="{{ client }}" data-ad-slot="5694944866"></ins>
+{% endif %}
+{% if ad_kind in ("detail", "home") %}
+  <ins class="adsbygoogle ad-multiplex" style="display:block" data-ad-format="autorelaxed" data-ad-client="{{ client }}" data-ad-slot="8060603261"></ins>
+{% endif %}
+</div>
