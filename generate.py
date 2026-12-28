@@ -112,15 +112,18 @@ UC_PAGES = [
 
 # 広告の組合せ(templates/_ads.html.j2)。旧サイトのページ種別ごとの配置に合わせる
 #   detail: 300x250 x2 + 970x90(広い画面のみ)+ 関連コンテンツ
-#   home  : 336x280 + 関連コンテンツ
-#   list  : 336x280(既定。地域・一覧・記事など)
+#   home  : 336x280 x2(2 つ目は広い画面のみ)+ 関連コンテンツ
+#   list  : 336x280 x2(既定。地域・一覧など)
 AD_KIND = {
     "location.html.j2": "detail",
     "country.html.j2": "detail",
     "newyear.html.j2": "detail",
     "meeting.html.j2": "detail",
     "home.html.j2": "home",
+    "page.html.j2": "detail",
 }
+# The one article whose old page has the units of the top page
+UC_AD_KIND = {"Dst": "home"}
 
 # 旧サイトでは地域ページではなく国ページへ転送していた地域(302 も旧サイトどおり)
 AREA_TO_COUNTRY = {"Antarctica": "AQ", "Australia": "AU"}
@@ -198,7 +201,7 @@ def main():
     def render(template, path, **ctx):
         ctx.setdefault("asset_ver", ASSET_VER)
         ctx.setdefault("ad_kind", AD_KIND.get(template, "list"))
-        url = "https://www.time-j.net/" + path.removesuffix("index.html")
+        url = "https://www.time-j.net/" + path.removesuffix("index.html").rstrip("/")
         ctx.setdefault("canonical", url)
         out(path, env.get_template(template).render(**ctx))
 
@@ -534,6 +537,7 @@ def main():
         render(
             "page.html.j2",
             f"{url_path}/index.html",
+            ad_kind=UC_AD_KIND.get(tmpl_name, "detail"),
             title=f"{title} - {SITE}",
             header=title,
             description=title,
@@ -606,7 +610,8 @@ def main():
         if (rel := str(p.relative_to(PUBLIC)).removesuffix("index.html")) not in redirected)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sm += [f"<url><loc>{u}</loc></url>" for u in urls]
+    # the old site has no slash at the end; keep its addresses
+    sm += [f"<url><loc>{u if u.count('/') == 3 else u.rstrip('/')}</loc></url>" for u in urls]
     sm.append("</urlset>")
     (PUBLIC / "sitemap.xml").write_text("\n".join(sm), encoding="utf-8")
     (PUBLIC / "robots.txt").write_text(
