@@ -1,0 +1,125 @@
+# time-j.net on deb2 (/etc/caddy/sites/time-j.net.caddy): static files, the same addresses as the old site.
+# Cloudflare is in front; the certificate is self-signed (SSL/TLS mode "Full").
+time-j.net, www.time-j.net {
+	tls /etc/caddy/certs/time-j.net.pem /etc/caddy/certs/time-j.net.key
+	root * /srv/timej/www
+	encode zstd gzip
+	header -Server
+	log {
+		output file /var/log/caddy/time-j-access.log {
+			roll_size 20mb
+			roll_keep 5
+		}
+	}
+	map {path} {to301} {
+		/WorldTime/Country/AD /WorldTime/Location/Europe/Andorra
+		/WorldTime/Country/AI /WorldTime/Location/America/Anguilla
+		/WorldTime/Country/AW /WorldTime/Location/America/Aruba
+		/WorldTime/Country/BB /WorldTime/Location/America/Barbados
+		/WorldTime/Country/BL /WorldTime/Location/America/St_Barthelemy
+		/WorldTime/Country/BM /WorldTime/Location/Atlantic/Bermuda
+		/WorldTime/Country/BV /WorldTime/Location/Atlantic/Bouvet
+		/WorldTime/Country/CC /WorldTime/Location/Indian/Cocos
+		/WorldTime/Country/CP /WorldTime/Location/Pacific/Clipperton
+		/WorldTime/Country/CW /WorldTime/Location/America/Curacao
+		/WorldTime/Country/CX /WorldTime/Location/Indian/Christmas
+		/WorldTime/Country/DJ /WorldTime/Location/Africa/Djibouti
+		/WorldTime/Country/DM /WorldTime/Location/America/Dominica
+		/WorldTime/Country/FO /WorldTime/Location/Atlantic/Faroe
+		/WorldTime/Country/GD /WorldTime/Location/America/Grenada
+		/WorldTime/Country/GG /WorldTime/Location/Europe/Guernsey
+		/WorldTime/Country/GI /WorldTime/Location/Europe/Gibraltar
+		/WorldTime/Country/GP /WorldTime/Location/America/Guadeloupe
+		/WorldTime/Country/GU /WorldTime/Location/Pacific/Guam
+		/WorldTime/Country/HK /WorldTime/Location/Asia/Hong_Kong
+		/WorldTime/Country/IM /WorldTime/Location/Europe/Isle_of_Man
+		/WorldTime/Country/JE /WorldTime/Location/Europe/Jersey
+		/WorldTime/Country/KY /WorldTime/Location/America/Cayman
+		/WorldTime/Country/LC /WorldTime/Location/America/St_Lucia
+		/WorldTime/Country/LU /WorldTime/Location/Europe/Luxembourg
+		/WorldTime/Country/MC /WorldTime/Location/Europe/Monaco
+		/WorldTime/Country/MO /WorldTime/Location/Asia/Macau
+		/WorldTime/Country/MQ /WorldTime/Location/America/Martinique
+		/WorldTime/Country/MS /WorldTime/Location/America/Montserrat
+		/WorldTime/Country/MT /WorldTime/Location/Europe/Malta
+		/WorldTime/Country/NF /WorldTime/Location/Pacific/Norfolk
+		/WorldTime/Country/NR /WorldTime/Location/Pacific/Nauru
+		/WorldTime/Country/NU /WorldTime/Location/Pacific/Niue
+		/WorldTime/Country/PN /WorldTime/Location/Pacific/Pitcairn
+		/WorldTime/Country/PW /WorldTime/Location/Pacific/Palau
+		/WorldTime/Country/RE /WorldTime/Location/Indian/Reunion
+		/WorldTime/Country/SG /WorldTime/Location/Asia/Singapore
+		/WorldTime/Country/SM /WorldTime/Location/Europe/San_Marino
+		/WorldTime/Country/SX /WorldTime/Location/America/Lower_Princes
+		/WorldTime/Country/VA /WorldTime/Location/Europe/Vatican
+		/WorldTime/Country/YT /WorldTime/Location/Indian/Mayotte
+		/WorldTime/Country/AC /WorldTime/Location/Atlantic/Ascension
+		/WorldTime/Country/AN /WorldTime/Location/America/Curacao
+		/WorldTime/Country/DG /WorldTime/Location/Indian/Chagos
+		/WorldTime/Country/EA /WorldTime/Location/Africa/Ceuta
+		/WorldTime/Country/IC /WorldTime/Location/Atlantic/Canary
+		/WorldTime/Country/TA /WorldTime/Location/Atlantic/Tristan_da_Cunha
+		/WorldTime/US /WorldTime/Country/US
+		/WorldTime/CA /WorldTime/Country/CA
+		/WorldTime/AU /WorldTime/Country/AU
+		/WorldTime/BR /WorldTime/Country/BR
+		/WorldTime/MX /WorldTime/Country/MX
+		/WorldTime/RU /WorldTime/Country/RU
+		/WorldTime/EU /WorldTime/Country/EU
+		/WorldTime/AQ /WorldTime/Country/AQ
+		/about /About
+		/about/ /About
+		/privacypolicy /PrivacyPolicy
+		/privacypolicy/ /PrivacyPolicy
+		/uc /Uc
+		/uc/ /Uc
+		/uc/dst /Uc/Dst
+		/uc/dst/ /Uc/Dst
+		/uc/gmt-utc /Uc/GmtUtc
+		/uc/gmt-utc/ /Uc/GmtUtc
+		/uc/newyear /Uc/NewYear
+		/uc/newyear/ /Uc/NewYear
+		/uc/news /Uc/News
+		/uc/news/ /Uc/News
+		/uc/world-countries /Uc/WorldCountries
+		/uc/world-countries/ /Uc/WorldCountries
+		/uc/link /Uc/Link
+		/uc/link/ /Uc/Link
+		/Uc/Gmt-Utc /Uc/GmtUtc
+		/Uc/Gmt-Utc/ /Uc/GmtUtc
+		/Uc/World-Countries /Uc/WorldCountries
+		/Uc/World-Countries/ /Uc/WorldCountries
+		default ""
+	}
+	@to301 vars_regexp {to301} .
+	redir @to301 {to301} 301
+	map {path} {to302} {
+		/WorldTime/Area/Antarctica /WorldTime/Country/AQ
+		/WorldTime/Area/Antarctica/ /WorldTime/Country/AQ
+		/WorldTime/Area/Australia /WorldTime/Country/AU
+		/WorldTime/Area/Australia/ /WorldTime/Country/AU
+		default ""
+	}
+	@to302 vars_regexp {to302} .
+	redir @to302 {to302} 302
+	@region path_regexp region ^/Region/(.+)$
+	redir @region /WorldTime/Area/{re.region.1} 301
+	# the old site did not care about the case of WorldTime, and links to it as /worldTime/ itself
+	@worldtime {
+		path_regexp worldtime ^/(?i:worldtime)/(.+)$
+		not path_regexp ^/WorldTime/
+	}
+	redir @worldtime /WorldTime/{re.worldtime.1} 301
+	@hidden path /_redirects
+	error @hidden 404
+	header ?Cache-Control "no-cache"
+	@assets path /assets/* /Images/* /favicon.ico
+	header @assets Cache-Control "public, max-age=86400"
+	# the page at the address without a slash, as the old site has it, and without a redirect
+	try_files {path} {path}/index.html
+	file_server
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}
