@@ -1,5 +1,6 @@
 # time-j.net on deb2 (/etc/caddy/sites/time-j.net.caddy): static files, the same addresses as the old site.
 # Cloudflare is in front; the certificate is self-signed (SSL/TLS mode "Full").
+# Written by tools/make_caddy.py from public/_redirects; edit that script, not this file.
 time-j.net, www.time-j.net {
 	tls /etc/caddy/certs/time-j.net.pem /etc/caddy/certs/time-j.net.key
 	root * /srv/timej/www
@@ -89,6 +90,12 @@ time-j.net, www.time-j.net {
 		/Uc/Gmt-Utc/ /Uc/GmtUtc
 		/Uc/World-Countries /Uc/WorldCountries
 		/Uc/World-Countries/ /Uc/WorldCountries
+		/WorldTime/Now /
+		/WorldTime/Now/ /
+		/WorldTime/now /
+		/WorldTime/now/ /
+		/worldtime/now /
+		/worldtime/now/ /
 		default ""
 	}
 	@to301 vars_regexp {to301} .
@@ -115,6 +122,9 @@ time-j.net, www.time-j.net {
 	header ?Cache-Control "no-cache"
 	@assets path /assets/* /Images/* /favicon.ico
 	header @assets Cache-Control "public, max-age=86400"
+	# the files of the app links (worldtime app), as JSON like the old site; the Apple one has no extension
+	@aasa path /.well-known/apple-app-site-association
+	header @aasa Content-Type "application/json"
 	# the page at the address without a slash, as the old site has it, and without a redirect
 	try_files {path} {path}/index.html
 	file_server

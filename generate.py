@@ -143,6 +143,10 @@ LEGACY_LOWERCASE = [
     ("/Uc/World-Countries", "Uc/WorldCountries"),
 ]
 
+# 旧サイトのスマホ用「世界の現在時刻」(静的版には無い)→ トップへ 301。
+# 世界時計アプリのリンク(deep_link_service.dart)もこの URL を使う
+LEGACY_TO_HOME = ["/WorldTime/Now", "/WorldTime/now", "/worldtime/now"]
+
 AIUEO_ROWS = [
     ("あ行", "あいうえお"), ("か行", "かきくけこ"), ("さ行", "さしすせそ"),
     ("た行", "たちつてと"), ("な行", "なにぬねの"), ("は行", "はひふへほ"),
@@ -562,6 +566,9 @@ def main():
     for old_path, new_path in LEGACY_LOWERCASE:
         for variant in (old_path, old_path + "/"):
             redirects.append(f"{variant} /{new_path} 301")
+    for old_path in LEGACY_TO_HOME:
+        for variant in (old_path, old_path + "/"):
+            redirects.append(f"{variant} / 301")
     (PUBLIC / "_redirects").write_text("\n".join(redirects) + "\n", encoding="utf-8")
 
     # ---- 静的ページ ----
@@ -638,6 +645,10 @@ def main():
                             f'"/assets/vendor/temporal-polyfill.global.min.js?v={ASSET_VER}"')
         js.write_text(code, encoding="utf-8")
     shutil.copy(ASSETS_IMG / "favicon.ico", PUBLIC / "favicon.ico")
+    # 世界時計アプリのリンク用ファイル(assetlinks.json、apple-app-site-association)。
+    # 置くかどうかは未決(DESIGN.md D6)。well-known/ を作ればそのまま /.well-known/ に出る
+    if (ROOT / "well-known").is_dir():
+        shutil.copytree(ROOT / "well-known", PUBLIC / ".well-known")
     for img in ["uc/earth.png",
                 "DaylightSaving-World-Subdivisions7.png",
                 "DaylightSaving-World-Subdivisions5.png"]:

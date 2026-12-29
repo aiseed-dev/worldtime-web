@@ -1,88 +1,170 @@
-# WorldTimeStatic 設計書
+# time-j.net 静的化 設計書
 
-WorldTimeCore(time-j.net、世界時計サイト)を pure HTML/CSS/JavaScript の静的サイトへ移行する。
-時刻計算はブラウザ標準の **Temporal API** で行う。
+旧 time-j.net(世界時計、ASP.NET Core 2.1、Google Cloud の VM data1)を、できるだけ現状を変えずに静的サイトへ置き換え、旧 .NET サーバーを止める。
 
-- 作成日: 2026-07-06
-- 状態: **ドラフト(承認待ち)** — §10 の未決事項を確認のこと
-- 前例: WeatherCore→WeatherStatic、eCitizen→ecitizen の二層分離パターンを踏襲
+- 作成: 2026-07-06 / **全面改訂: 2026-12-05**(移行を中心に組み直した。旧版の天気設計は付録A)/ **2026-12-29**: 置き場所を deb2 に決定(K19)
+- 状態: **切替待ち** — deb2 に配置済み。§9 の D6(アプリのリンク用ファイル)を決めたら、§7 の手順で DNS を切り替える
+- 関連: 作業手順は [BUILD.md](BUILD.md)、データの形は [DATA_CONTRACT.md](DATA_CONTRACT.md)、利用者向けは [MANUAL.md](MANUAL.md)
 
 ---
 
-## 1. 背景と目的
+## 1. 目的と方針
 
-- 現行 WorldTimeCore は ASP.NET Core 2.1(EOL)+ PostgreSQL 2DB(timej2/metar)+ NodaTime で稼働。
-- サーバーサイドの時刻計算・DB・キャッシュ層を廃し、静的ファイル + クライアント JS に置き換える。
-- 世界時計という性質上、**時刻表示は本質的にクライアント側の仕事**であり、静的化と相性がよい。
-  現行もハイブリッド(サーバーで DST 境界を計算しキャッシュ → JS が Unix 時刻で表示)だが、
-  Temporal API の標準化(ES2026)により全計算をクライアントで完結できるようになった。
-- スマホアプリ worldtime(Flutter)とは別プロダクト。本サイトの静的 JSON はアプリのデータソースとしても利用可能な形式にする(eCitizen/Statdb と同じ発想)。
+- **移行の最大のネックは、旧サイトが古い .NET で動いていること**(K17)。ASP.NET Core 2.1 は 2021-08 にサポートが終わり、更新できない。同梱の tzdb も更新できず、時差を誤表示している(§3)。
+- **目的は旧 .NET サーバー(と PostgreSQL)を止めること。** そのために、同じ URL・同じ内容の静的サイトに置き換える。
+- このサイトは将来不要になる。**新機能は足さず、現状どおりにする**(K14)。
+- 変えるのは一点だけ: **時刻・時差・サマータイムの計算をサーバーからブラウザに移す**(K16)。ブラウザ内蔵の tzdb を使うので、tzdb の更新作業が要らなくなる。
+- 当面の役割は、**AdSense の広告収入**と、**アプリ・姉妹サイトへのリンクによる送客**(K15)。
 
-## 2. 現行サイト調査サマリ
+## 2. 移行の完了条件
 
-調査詳細は元コード参照(パスは §12)。規模感:
+次の 4 つを満たせば切替できる。これ以外は切替の条件にしない(K17)。
 
-| 項目 | 数量 |
+1. www.time-j.net と time-j.net が deb2 の新サイトを返す。
+2. 旧サイトで有効だった URL は、新サイトで 200(直接またはリダイレクト経由)になるか、§4.2 の「移さないもの」に載っている。
+3. 広告(手動ユニット、K15)と GA4(K7)が動いている。
+4. 旧 .NET のプロセスと PostgreSQL を止めても、time-j.net について困ることが無い(data1 を消す仕事は aiai の持ち場)。
+
+## 3. 旧サイトの現状(2026-12-05 実測)
+
+| 機能 | 旧サイトの今 |
 |---|---|
-| 都市(場所別時間帯.tsv) | 516 |
-| タイムゾーン定義(時間帯.tsv) | 430(標準時/夏時間の日本語名・略称) |
-| 国(TWorld.tsv) | 258 |
-| 州(TState.tsv) | 125 |
-| ブログ記事 | blogindex.json に 325 件(→ K4 で廃止決定のため移行対象外) |
-| 気象統計(TClimatologicalInfo.json) | 321KB、都市別月平均気温・降水量等 |
+| 時刻・時差・サマータイム | 動いているが **tzdb が古い**。アルマトイを UTC+6(正: UTC+5)、パラグアイを「2026年10月4日にサマータイム開始」(正: 2024-10 に廃止、通年 UTC-3)と表示 |
+| 都市ページの天気予報 | **1月6〜10日の予報のまま止まっている**(ロンドンで確認) |
+| 都市ページの現在の天気・過去36時間の天気 | **空**(東京・ロンドン) |
+| 空港の天気 /Metar、/MetarApp/…(約500 URL) | 説明文と空港リンクだけで、**データは「データがありません」** |
+| 過去48時間の天気 /WorldTime/Weather/Weather36h/…(384 URL) | **表が空** |
+| 為替(都市ページの通貨欄) | 数値は出ている(1 英ポンド = 208.8 円 等)。更新されているかは未確認 |
+| 空港情報(羽田からの距離) | 出ている(旧 metar DB の空港マスター由来) |
+| ブログパーツ(wg.time-j.net) | **ホストが応答しない**(既に停止) |
+| 前段 | Cloudflare のプロキシ経由(`server: cloudflare`、`cf-cache-status: DYNAMIC`)。DNS は Cloudflare にある |
+| time-j.net(apex) | www と同じ内容を返す(重複)。http は https://www へ 301 |
 
-主要機能と静的化方針:
+**結論**: 旧サイトの動的な付加機能(天気・空港の天気)は既に止まっている。止まっている機能を移さなくても、利用者から見た現状は変わらない(K17)。動いている本体は、時刻表示と静的な内容(都市・国・記事)である。
 
-| 機能 | 現行実装 | 静的化方針 |
+## 4. 範囲
+
+### 4.1 移すもの(実装済み)
+
+| 旧サイト | 新サイト | 状態 |
 |---|---|---|
-| 現在時刻表示(Home/Area/Location) | NodaTime + DST境界キャッシュ + JS | **Temporal でクライアント完結**(§4) |
-| 会議時間計算(Meeting) | NodaTime サーバー計算 | Temporal でクライアント完結 |
-| 日の出日の入(SunCalculator) | 天文アルゴリズム C# | JS 移植(NOAA 式)、クライアント計算 |
-| サマータイム情報(Uc/Dst) | NodaTime | Temporal で DST 境界をクライアント探索 |
-| カウントダウン(NewYear 等) | サーバー計算 | Temporal でクライアント完結 |
-| 都市・国・地域ページ | Razor + TSV マスター | Jinja2 でビルド時生成 |
-| ブログ(/wp) | JSON インデックス + HTML 断片 | **廃止(K4)**。今後の発信は Facebook で対応。/Uc/ の記事は維持 |
-| 検索(Search) | サーバー検索 | クライアント検索(全都市 JSON は数十KB で足りる) |
-| 天気予報(yr.no/Met) | サーバー fetch + ファイルキャッシュ | **保留 — 後で詳細検討(K3)**。Phase 1 では非搭載 |
-| METAR/TAF(航空気象) | PostgreSQL metar DB + 定時取込 | **保留 — 天気予報とあわせて後で検討(K3)** |
-| 為替レート | PostgreSQL timej2 DB | **保留 — 後で検討(K3)** |
-| お問い合わせフォーム | Google Cloud Datastore + メール | **廃止(410)(K1)** |
-| Web ウィジェット(/Wg) | サーバー生成 JS | **廃止(K2)** |
-| WorldTimeAdmin(TSV 編集) | 別 ASP.NET アプリ | 廃止。TSV はリポジトリで直接管理 |
-| モバイル UA 判定(.iPhone ビュー) | サーバー UA 判定で別ビュー | 廃止。レスポンシブ 1 本化 |
+| トップ、地域 11、都市 516、国 209+EU、国一覧、都市一覧、検索 | 同じ URL で静的生成。時刻はブラウザで計算 | 済 |
+| Uc 記事 7 本(サマータイム、GMT/UTC、ニューイヤー等)、About、プライバシーポリシー | 本文をそのまま移植 | 済 |
+| 都市ページの気候(平年値) | ビルド時に焼き込み | 済 |
+| 旧互換 URL(/Region/…、小文字 URL、都市国家の国ページ、/WorldTime/Now 等) | リダイレクト 88 本(301 が 84、302 が 4)+ /worldtime/… など大文字小文字違いの 301 | 済 |
+| 末尾スラッシュの無い URL(旧サイトの形) | 転送せずそのまま 200。canonical・sitemap もスラッシュ無し | 済(2026-12-28) |
+| 広告ユニット(旧スロット ID)、GA4、ads.txt | 旧配置をそのまま(K15)。記事・About・プライバシーポリシーは都市ページと同じ 4 枠、トップ・一覧は 336x280 を 2 枠(2026-12-28 に旧サイトと照合) | 済 |
+| — | アプリ・姉妹サイトへの案内(ヘッダーと全ページ末尾、K15) | 済 |
 
-## 3. アーキテクチャ
+旧サイトのクロール(790 URL)と deb2 の版を突き合わせた結果(2026-12-28): 721 が直接 200、66 が転送で 200、3 が 404。404 は旧サイトでも 404 の 2 件(/WorldTime/CL、/WorldTime/Location/America//Portland)とわざと外した物。
 
-WeatherStatic / ecitizen と同じ二層分離 + クライアント層:
+クロールに出てこない旧ページ /WorldTime/Now(スマホ用「世界の現在時刻」。世界時計アプリのリンクが使う)は、トップへ 301 にした(2026-12-29)。
+
+### 4.2 移さないもの
+
+| 旧サイト | 旧の状態 | 新サイトでの扱い |
+|---|---|---|
+| 空港の天気 /Metar、/MetarApp/…(約500 URL) | データなし | 作らない。404 ページで案内(D1) |
+| 過去48時間の天気(384 URL) | 表が空 | 作らない。404 ページで案内(D1) |
+| 都市ページの天気予報・現在の天気 | 止まっている | 新サイトには欄があり、weather.time-j.net のデータがあれば表示、無ければ欄ごと非表示(実装済み)。**切替の条件ではない** |
+| スマホ用「世界の現在時刻」/WorldTime/Now | 動いている | トップ(主要都市の時計がある)へ 301 |
+| アプリのリンク用ファイル /.well-known/assetlinks.json、apple-app-site-association | 200 で返しているが中身が壊れている | **D6 で決める** |
+| 為替(通貨欄) | 数値あり、鮮度不明 | 載せない(旧 DB 依存。K3) |
+| 空港情報(羽田からの距離) | 出ている | 載せない(旧 metar DB 依存) |
+| ブログ /wp、お問い合わせ、ブログパーツ /Wg・wg.time-j.net | — | 廃止(K4・K1・K2)。共通の 404 ページで案内 |
+| アナログ時計、トップのクリック地図 | — | 廃止(スマホ対応できないため) |
+
+### 4.3 既に作った、旧サイトに無いもの
+
+会議時間計算(/WorldTime/Meeting)、ニューイヤーの年の自動更新、天気予報の対象を日本以外の全都市に拡大(K12)。いずれも作成済みで、維持の手間はほぼ無い。K14 以前に作ったものなので、残すか消すかは D4 で決める(消しても切替には影響しない)。
+
+## 5. 構成
 
 ```
-[取得・変換層] build_data.py
-    App_Data/*.tsv, *.json(現行リポジトリから読込)
-      → data/*.json(スキーマは DATA_CONTRACT.md で管理)
-
-[描画層] generate.py + Jinja2
-    data/*.json + templates/
-      → public/(全ページの静的 HTML + 公開 JSON)
-
-[クライアント層] assets/js/(vanilla JS + Temporal API)
-    時刻表示・DST・会議計算・日の出日の入・検索・カウントダウン
+[変換]  build_data.py      masters/(旧 App_Data の TSV・JSON) → data/*.json
+[生成]  generate.py+Jinja2 data/*.json + templates/ → public/
+[表示]  assets/js/         ブラウザで時刻・サマータイム・日の出日の入・検索・会議表を計算(Temporal API)
+[配信]  deb2 の Caddy      public/ を /srv/timej/www に置き、deb2/time-j.net.caddy で配信
 ```
 
-- 言語: Python 3(生成系)+ vanilla JS(クライアント)。フレームワーク不使用。
-- CSS: Bootstrap / jQuery / bower 全廃。自前 CSS Grid/Flexbox(eCitizen K1 と同方針)。
-- データ処理は必ずローカル(eCitizen で確立した原則)。ビルドはローカル、デプロイは cf-publish(wrangler は使わない)。
-- ホスティング: **Cloudflare Pages** を提案(eCitizen K7 と統一。未決 D7)。
-- ファイル数見積り: 都市 516 + 国 ~250 + 地域 ~10 + ブログ ~330 + その他 ≒ **1,200 ページ前後**。Pages の 20,000 上限に対し余裕十分。
+- 成果物 public/ は静的ファイルだけ(777 ファイル・約 12 MB)。サーバー側のプログラムは無い。
+- ビルドはローカル(Python 3 + Jinja2 のみ。タイムゾーン計算はしないので tzdata も不要、K16)。
+- URL は旧サイトのまま(SEO 資産保護)。ディレクトリ + `index.html` で生成し、Caddy が末尾スラッシュ無しの URL にもそのまま返す。
 
-## 4. Temporal API 実装方針
+## 6. 置き場所: deb2(K19)
 
-### 4.1 ブラウザ対応状況(2026-07 時点)
+```
+利用者 ──https──> Cloudflare(プロキシ、オレンジの雲)──https──> deb2 の Caddy ──> /srv/timej/www
+                   SSL/TLS は「フル」                          自己署名の証明書
+```
+
+- **Caddy のサイト設定** `deb2/time-j.net.caddy` は `tools/make_caddy.py` が `public/_redirects` から書き出す(手で直さない)。配置先は `/etc/caddy/sites/time-j.net.caddy`。Caddy はほかのサイトと共有で、全体の設定は aiai の持ち場。
+- 設定の中身:
+  - time-j.net と www.time-j.net の両方で同じ内容を返す(旧サイトと同じ。canonical は www)
+  - リダイレクト表(完全一致)は `map` で大文字小文字を区別して照合(Caddy の path 照合は大文字小文字を無視するため)。/Region/* は正規表現
+  - /worldtime/… など WorldTime の大文字小文字違いは /WorldTime/… へ 301(旧サイトは区別しなかった)
+  - 存在しない URL は 404.html を 404 で返す。`_redirects` 自体は 404
+  - apple-app-site-association(拡張子なし)は Content-Type を application/json にする(D6 で置く場合)
+- **証明書**: Cloudflare のプロキシの後ろなので自己署名(`/etc/caddy/certs/time-j.net.{pem,key}`)。Cloudflare の SSL/TLS は「フル」(「厳密」では開けない)。
+- Cloudflare Pages(worldtime-2e1.pages.dev)は使わない(ユーザー「URL がややこしくなるし、ページ数が多くなりすぎ」)。
+
+## 7. 切替手順と戻し方
+
+**配置**(切替前・切替後とも同じ):
+
+1. `.venv/bin/python generate.py`
+2. リダイレクトを変えたときは `python3 tools/make_caddy.py public/_redirects > deb2/time-j.net.caddy`
+3. `rsync -a --delete public/ deb2:/srv/timej/www/`
+4. Caddy の設定を変えたときは、deb2 で `/etc/caddy/sites/time-j.net.caddy` を置き換え、`sudo -u caddy caddy validate --config /etc/caddy/Caddyfile` が通ってから `sudo systemctl reload caddy`
+5. 切替前の確認は名前を deb2 に向けて行う: `curl -sk --resolve time-j.net:443:192.168.100.3 https://time-j.net/…`
+
+**切替**(Cloudflare の画面と DNS はユーザーが行う):
+
+1. Cloudflare の time-j.net で、先に「SSL/TLS」を「フル」にする。
+2. `time-j.net` と `www` の A レコードを ecitizen.jp と同じ IP アドレスにする。オレンジの雲はそのまま。
+3. http:// → https:// の転送は Cloudflare で働いている(確認済み)。
+
+**切替後の確認**: 本番のページ、転送、404、広告、GA4(HTML に `G-NDMMVEGBQ4`)、アプリのリンク用ファイル(D6 の決定どおりか)。
+
+**戻し方**: A レコードを旧サーバー 35.187.209.191 に戻す。data1 は aiai が消すまで動いている。
+
+## 8. 切替までの残作業
+
+| 作業 | 担当 | 状態 |
+|---|---|---|
+| deb2 への配置(ページ、Caddy のサイト) | time-j.net 管理者 | 済(2026-12-28)。/WorldTime/Now の転送とアプリ用の Content-Type を足した版は未配置 |
+| D6(アプリのリンク用ファイル)を決める | ユーザー | 未決 |
+| 検査担当の指摘を確かめて直す | time-j.net 管理者 | 進行中 |
+| push | ユーザー | — |
+| SSL/TLS「フル」と A レコードの付け替え | ユーザー | 「まだ替えない」と伝えてある |
+| 切替後の確認 | time-j.net 管理者 | — |
+
+切替に**不要**なもの: weather 側の fetch_world.py の cron(天気欄は無くても縮退表示)、ECMWF 天気図、METAR ページの復活、アプリとの統合、Google マップ(使わない)。
+
+## 9. 未決事項と決まったこと
+
+| # | 論点 | 状態 |
+|---|---|---|
+| **D1** | 空港の天気(約500 URL)と過去48時間の天気(384 URL) | 作らない。404 ページで案内(旧サイトでも中身が空。最小限の修正の方針) |
+| **D2** | 置き場所 | **deb2 に決定**(K19) |
+| **D3** | data1 のほかのサイト | aiai の持ち場。ecitizen.jp は 2026-12-29 に deb2 へ切替済み |
+| **D4** | 旧サイトに無い機能(§4.3) | 残す(消しても手間が増えるだけ) |
+| **D5** | time-j.net(apex) | 旧サイトと同じく www と同じ内容を返す(canonical は www) |
+| **D6** | アプリのリンク用ファイル(assetlinks.json、apple-app-site-association) | **未決(ユーザー)**。旧サイトの中身は壊れている(AASA は JSON として読めない、assetlinks の指紋は 30 バイトと継ぎ足しの 32 バイト)。Worldtime 管理者のおすすめは**置かない(404)**: アプリはリンクを使っておらず(行き先はどれもホーム画面)、Android の intent-filter に path が無いので、指紋が合うとサイトの全ページがアプリで開いてしまう。置く場合は `well-known/` にファイルを作れば generate.py が `/.well-known/` に出す。正しい指紋は Play Console の「アプリの署名」でユーザーが確かめる |
+
+## 10. 時刻計算(K16)
+
+- 時刻・時差・サマータイム・日の出日の入・会議表は、すべてブラウザで計算する。ビルド時には一切計算しない。
+- HTML には都市名・国・座標などの変わらない情報だけを焼き込み、時刻の欄は `--` で出してブラウザが埋める。JavaScript が無い環境には `<noscript>` で注記する。
+- タイムゾーン ID は IANA 形式(`Asia/Tokyo`)。旧 ID は build 時に正規化する(Asia/Chongqing→Asia/Shanghai、Europe/Kiev→Europe/Kyiv 等。URL は不変)。
+
+### 10.1 ブラウザ対応状況(2026-07 時点)
 
 - **Stage 4 / ES2026 確定**(2026-03-11)
 - ネイティブ対応: Chrome 144+(2026-01)、Edge 144+、Firefox 139+(2025-05)
 - 未対応: **Safari**(Technology Preview のみ)→ iPhone ユーザーが多い世界時計サイトでは **ポリフィル必須**
 
-### 4.2 ポリフィル戦略
+### 10.2 ポリフィル戦略
 
 ```html
 <script type="module">
@@ -98,7 +180,7 @@ WeatherStatic / ecitizen と同じ二層分離 + クライアント層:
 - ネイティブ対応ブラウザはポリフィルを一切ダウンロードしない(動的 import)。
 - Safari がネイティブ対応した時点で自然にポリフィル配信が消滅する構造。
 
-### 4.3 時刻計算の対応表(NodaTime → Temporal)
+### 10.3 時刻計算の対応表(NodaTime → Temporal)
 
 | 現行(NodaTime/C#) | 移行後(Temporal/JS) |
 |---|---|
@@ -117,93 +199,9 @@ WeatherStatic / ecitizen と同じ二層分離 + クライアント層:
 - 秒針更新は `setInterval` 1 秒ではなく、`requestAnimationFrame` +秒境界合わせで表示ズレを防ぐ。
 - タイムゾーン ID は IANA 形式(`Asia/Tokyo`)をそのまま URL・データキーに使う(現行の 場所 列と一致)。
 
-### 4.4 ページの初期表示
-
-静的 HTML に時刻は焼き込めないため:
-
-- HTML には都市名・国・座標・UTC オフセット(標準時)等の**不変情報のみ**を焼き込む(SEO 対象もここ)。
-- 時刻セルは skeleton(`--:--`)で出力し、JS 起動後に Temporal で即時描画。
-- `<noscript>` には標準時オフセットと「時刻表示には JavaScript が必要」の注記。
-
-## 5. データ契約(概要 — 詳細は DATA_CONTRACT.md へ)
-
-`data/` に生成する主要 JSON(すべて build_data.py が現行 App_Data から変換):
-
-| ファイル | 元データ | 用途 |
-|---|---|---|
-| `locations.json` | 場所別時間帯.tsv | 全 516 都市(id, 名前, tz, alpha2, state, lat/lng, area, 表示フラグ, ふりがな) |
-| `timezones.json` | 時間帯.tsv | tz ごとの日本語名・略称(標準時/夏時間) |
-| `countries.json` | TWorld.tsv + dic国別時間帯*.json | 国マスター + 国別タイムゾーン説明・備考 |
-| `areas.json` | TArea.tsv | 大陸・地域マスター |
-| `states.json` | TState.tsv | 州マスター |
-| `climate/{id}.json` または一体化 | TClimatologicalInfo.json | 都市別気象統計(ページ焼き込みか JSON 配信かは実装時判断) |
-
-クライアントへは検索用の軽量版 `public/data/locations.json`(名前・ふりがな・tz・URL のみ)を配信。
-
-## 6. URL 設計
-
-現行 URL をそのまま維持する(SEO 資産保護)。ディレクトリ + `index.html` 形式で生成:
-
-| 現行 | 静的サイト |
-|---|---|
-| `/` | `/index.html` |
-| `/WorldTime/Area/{area}` | `/WorldTime/Area/{area}/index.html` |
-| `/WorldTime/Location/{region}/{loc1}(/{loc2})` | 同構造で生成 |
-| `/WorldTime/Country/...` | 同構造で生成 |
-| `/Search` | `/Search/index.html`(クライアント検索) |
-| `/wp`, `/wp/*` | 410(K4。ブログ廃止、発信は Facebook へ) |
-| `/Uc/*` | 同構造で生成(K4 により記事コンテンツとして維持) |
-| `/Region/{area}` 等の旧互換 | `_redirects` で 301 |
-| `/Contacts` | 410(K1) |
-| `/Wg/*`, `/Uc/WebWidget` | 410(K2。ウィジェット廃止) |
-
-## 7. ページ構成と生成規模
-
-| 種別 | ページ数(概算) | 内容 |
-|---|---|---|
-| Home | 1 | 主要都市の時計一覧(現行同等) |
-| Area | ~10 | 大陸別都市時計一覧 |
-| Location | 516 | 都市詳細: 時計、タイムゾーン情報、DST 期間、日の出日の入、気象統計(平年値)。天気予報・METAR・為替欄は K3 の検討結果が出るまで非搭載 |
-| Country | ~250 | 国別: 首都時刻、複数 tz 国は tz 一覧 + 説明 |
-| LocationIndex / Search | 2 | 全都市索引(50音・地域別)+ 検索 |
-| Uc 系ツール・記事 | ~7 | Dst、NewYear カウントダウン、GMT/UTC 解説、World-Countries 等(K4 で維持決定) |
-| Meeting | 1 | 会議時間計算(クライアント完結の対話ツール) |
-| 静的ページ | ~5 | About、PrivacyPolicy、Careers 等 |
-| **合計** | **~800** | (ブログ廃止 K4 により約330ページ減) |
-
-## 8. フェーズ計画
-
-- **Phase 0: 基盤** — リポジトリ雛形、build_data.py(TSV→JSON)、ベースレイアウト/CSS、Temporal ラッパー(`timej.js`)+ポリフィル読込、ローカルプレビュー
-- **Phase 1: コア世界時計(パイロット)** — Home + Area + Location(516)+ LocationIndex + クライアント検索。時計・DST 表示・日の出日の入まで。**ここで品質・方式を確認してから先へ進む**
-- **Phase 2: ツール群・記事** — Meeting(会議時間計算)、Uc 一式(Dst、NewYear カウントダウン、GMT/UTC、World-Countries 等)、Country ページ
-- **Phase 3: (消滅)** — ブログは K4 で廃止決定(/wp/* は 410、発信は Facebook)
-- **Phase 4: 動的データ系** — 天気予報・METAR・為替。**weather.time-j.net 側の API 設計が決まってから検討(K3-2)**。それまで凍結
-- **Phase 5: 仕上げ** — **実装完了(2026-07-07)**: sitemap.xml(753 URL)、robots.txt、404.html(廃止ページの案内兼用)、canonical+OGP 全ページ、Wikipedia リンク全516件検証(改名4件を WIKI_FIXES で修正)。**410 は Cloudflare Pages の _redirects が非対応のためカスタム 404 で代替**(インデックス除去効果は同等)。**2026-10-07: Pages プロジェクト `worldtime` を作成し cf-publish で初回デプロイ(https://worldtime-2e1.pages.dev/、778ファイル)。全ページ・リダイレクト・404 を実機確認済み。** 残り(ユーザー作業): DNS 切替(www.time-j.net → worldtime)・AdSense 自動広告オフ・weather 側の world_cities.json 生成と fetch_world.py の cron 追加(現状 weather.time-j.net/data/world/ は未配信のため天気欄は非表示で縮退中)
-
-各フェーズ完了時に承認を得てから次へ(eCitizen と同運用)。
-
-## 9. 廃止するもの
-
-- ASP.NET Core / PostgreSQL 2DB / NodaTime / tzdb.nzd・zoneinfo 同梱
-- WorldTimeAdmin(TSV 編集 UI)→ マスター TSV は Git 管理・直接編集
-- Bootstrap 3 / jQuery / bower / bundleconfig
-- モバイル UA 判定と `.iPhone` 別ビュー → レスポンシブ 1 本化
-- IP 制限ミドルウェア、Google Cloud Datastore 連携
-- サーバーサイドの DST 境界キャッシュ(CacheData)
-- お問い合わせフォーム(K1、410)
-- Web ウィジェット /Wg・/Uc/WebWidget(K2、410)
-- ブログ /wp 一式(K4、410。今後の発信は Facebook。/Uc/ の記事は維持)
-
-## 10. 未決事項(要決定)
-
-| # | 論点 | 状態 |
-|---|---|---|
-| **D2+D3+D4** | 天気予報・METAR/TAF・為替レート | **保留(K3)**。Phase 4 着手前に別途詳細検討する。検討材料は §11 K3 の注記参照 |
-| **D10** | AdSense 広告の配置 | 新テンプレートのどの位置に何ユニット置くか。Phase 1 のテンプレート実装時に決定(旧サイトは 15 スロットを各ページに配置していた) |
-
-(D1・D5〜D9 は決定済み → §11 へ移動)
-
 ## 11. 決定事項ログ
+
+K5 は K18 で、K8〜K10 は K15 で改めた。K3・K3-2・K11 の天気関係は K17 により切替の条件から外れた。
 
 | # | 日付 | 決定 |
 |---|---|---|
@@ -224,6 +222,10 @@ WeatherStatic / ecitizen と同じ二層分離 + クライアント層:
 | **K14** | 2026-12-05 | **このサイトは将来不要になるため、できるだけ現状(旧 time-j.net)を変えずに静的化する。新機能は足さない**(ユーザー方針)。ECMWF 天気図・METAR アプリの復活・Flet 一本化はこのサイトでは行わない(アプリ側の話)。当面の目的は **AdSense の広告収入**と、**リンクで他のアプリ・サイトへ利用者を送ること** |
 | **K15** | 2026-12-05 | K8〜K10 を改め、**旧サイトの広告ユニット(スロット ID)と配置をそのまま流用**: 都市・国・ニューイヤー・会議ページは 300x250 ×2(2 つ目は広い画面のみ)+ 970x90(広い画面のみ)+ 関連コンテンツ、トップは 336x280 + 関連コンテンツ、その他は 336x280。旧サイトの 160x600 サイドバーは新レイアウトに枠が無いため省略。404 には出さない(AdSense ポリシー)。ads.txt を追加。全ページ末尾にアプリ(App Store・Google Play・app.timej.net)と姉妹サイト(気温と雨量の統計・市町村情報)の案内、ヘッダーにも同じリンク。自動広告は引き続き不使用(K9、AdSense 管理画面でオフにするのはユーザー作業) |
 | **K16** | 2026-12-05 | **時刻はサーバー(ビルドを含む)で計算せず、すべてブラウザの機能で計算する**(ユーザー方針。このサイトで唯一の新機能)。ブラウザ内蔵の IANA tzdb を Temporal API で使い、Safari 等にはポリフィル。ビルド時に残っていた唯一の計算(都市ページの標準時オフセット、noscript と初期表示用)を削除し、ビルドは tzdata に依存しなくなった。理由の実例(2026-12-05 実測): 旧 C# サイトは tzdb が古く、アルマトイを UTC+6(正: 2024-03 から UTC+5)、パラグアイを「2026年10月4日にサマータイム開始」(正: 2024-10 にサマータイム廃止、通年 UTC-3)と表示している。静的版はどちらも正しく表示 |
+| **K17** | 2026-12-05 | **移行を最優先にする。最大のネックは旧サイトが古い .NET(ASP.NET Core 2.1、2021-08 サポート終了)で動いていること**(ユーザー)。切替の条件は §2 の 4 つだけとし、天気欄・空港の天気など付加的なものは切替を待たせない。旧サイトで既に止まっている機能(§3)は、移さなくても「現状を変えない」(K14)に反しないとみなす |
+| **K18** | 2026-12-05 | **ホスティングは Cloudflare Pages を前提にしない。deb2 を使ってもよい**(ユーザー。K5 を改める)。ビルド成果物はどこに置いても動く静的ファイルとし、置き場所は §6(D2)で決める |
+| **K19** | 2026-12-28 | **置き場所は deb2(Caddy、Cloudflare プロキシの後ろ、自己署名の証明書、SSL/TLS は「フル」)**(ユーザー。K18 を確定、K5 の Cloudflare Pages はやめる。理由「URL がややこしくなるし、ページ数が多くなりすぎ」)。方針は「最小限の修正」「広告は残す」「あまり修正せずに適当な時期に終わりにする」。Google マップは使わない。12-06 の「VM ごと deb1 に移すまで切り替えない」は取り消し |
+| **K20** | 2026-12-29 | time-j.net に管理者と検査担当のセッションを置く(ユーザー)。push、Cloudflare の画面、DNS はユーザーが行う |
 
 ## 12. 実装記録
 
@@ -287,15 +289,17 @@ WeatherStatic / ecitizen と同じ二層分離 + クライアント層:
 9. カウントダウン ニューイヤーは年を JS で自動判定するエバーグリーンページに変更(旧は毎年手動更新)。
 10. ListOfCountries のモバイル用50音ページ分割(/WorldTime/ListOfCountries/x{n})は廃止し、レスポンシブな1ページに統合。
 
-## 13. Phase 4 設計案(2026-07-07、承認待ち)
+## 付録A. 天気(Phase 4)の設計記録(2026-07-07)
 
-### 13.1 前提(weather 側調査の結果)
+切替の条件ではない(K17)。経緯の記録として残す。
+
+### A.1 前提(weather 側調査の結果)
 
 - WeatherStatic(weather.time-j.net)は**気象庁データによる日本国内専用**: 地点マスター1,286、予報=主要57都市(bosai JSON)、現在値(アメダス+推計気象分布)、平年値。ローカル cron(毎日5回)+ Cloudflare Pages の配信基盤が稼働済み。
 - **世界の都市の予報・METAR のデータは weather 側に存在しない**(旧 WorldTimeCore が独自に Met Norway を都度 fetch し、metar PostgreSQL DB を持っていた)。為替機能も無い。
 - worldtime の必要量: 天気予報 112都市(Met Norway 系の紐付けが有効な都市)、METAR 385都市(観測値id=ICAO)。
 
-### 13.2 提案: weather 側に「世界の天気」レイヤーを新設(案A、推奨)
+### A.2 提案: weather 側に「世界の天気」レイヤーを新設(案A、推奨)
 
 WeatherStatic の既存 cron・デプロイ基盤に世界向け取得層を追加し、worldtime はその静的 JSON を fetch する。
 
@@ -323,7 +327,7 @@ Location ページが weather.time-j.net/data/world/… をクライアント fe
 - 負荷見積り: met.no ~112〜516リクエスト/回 ×3〜4回/日(制限 20req/s に対し余裕)、METAR は一括キャッシュファイルで 1〜2リクエスト/回。
 - 対象都市は当面、旧サイトで有効だった 112都市(予報)+385都市(METAR)。将来 516都市全体に広げるかは運用後に判断。
 
-### 13.2.1 予報データソースの役割分担(2026-07-07 方針)
+### A.2.1 予報データソースの役割分担(2026-07-07 方針)
 
 | 用途 | ソース | 理由 |
 |---|---|---|
@@ -337,22 +341,22 @@ Location ページが weather.time-j.net/data/world/… をクライアント fe
 - Open-Meteo は met.no 障害時の Web 側代替候補でもある(採用時はライセンス確認)。
 - weather 側 /data/world/ のスキーマはソース中立に設計し、ソース差し替えを可能にしておく。
 
-### 13.3 代替案
+### A.3 代替案
 
 - **案B: worldtime クライアントから外部 API を直接 fetch** — 予報は Open-Meteo(CORS・キー不要)へ置換、METAR は aviationweather.gov API を直接叩く(CORS 可否要検証)。バッチ不要だが、第三者 API への依存がクライアントに露出し、met.no は ToS 上使えない。データ処理ローカル原則からも外れる。
 - **案C: 非搭載継続** — 気候平年値のみ(現状)。実装ゼロ。
 
-### 13.4 為替レート
+### A.4 為替レート
 
 weather ではなく **eCitizen(統計メモ帳)側で提供を検討する**(2026-07-07 ユーザー方針。為替は経済統計として eCitizen の守備範囲)。worldtime は当面非搭載とし、eCitizen 側で為替データ(静的 JSON)の提供が決まったら、天気と同じクライアント fetch 方式で通貨欄を復活させる。データ源の候補は frankfurter.app / ECB 等(eCitizen 側の設計で決定)。
 
-### 13.5 実装順(案A採用の場合)
+### A.5 実装順(案A採用の場合)
 
 1. weather 側: fetch_world.py + DATA_CONTRACT(world スキーマ)+ _headers(CORS)— WeatherStatic リポジトリ側の作業
 2. worldtime 側: Location テンプレートに予報欄・METAR欄(データ属性で ICAO/place を焼き込み、weather.js が fetch・描画)
 3. 検証後、K3 を確定して §11 に記録
 
-### 13.6 検証結果(2026-07-07 実測)
+### A.6 検証結果(2026-07-07 実測)
 
 - **aviationweather.gov API は実測で良好**: `api/data/metar?ids={カンマ区切りICAO}&format=json` で複数局のデコード済み JSON(気温・露点・風・視程・雲量・fltCat+生電文)を一括取得(50局=0.9秒/18.8KB)。TAF も同形式。認証不要。
 - **全世界一括キャッシュ**: `data/cache/metars.cache.csv.gz`(245KB・毎分更新)で全空港分を1リクエスト取得可 → fetch_world.py はこれを使えば METAR 部分は極めて軽量。
@@ -360,7 +364,9 @@ weather ではなく **eCitizen(統計メモ帳)側で提供を検討する**(20
 - 通報の無い局がある(50局中7局欠け、アフリカ等)→ worldtime 側は「データなし」表示を前提に。
 - 残る未検証: met.no 予報の現行 API 確認(座標指定なので旧 天気予報id は不要の見込み)、旧 METAR 表示(天気アイコン・日本語文)の再現範囲。
 
-## 14. 参照(現行コード)
+## 付録B. 旧サイトのコード(参照)
+
+旧ソースは本マシンには無い(旧開発機の WorldTimeCore リポジトリ)。
 
 - ルーティング: `WorldTimeCore/Startup.cs`
 - 初期化・マスター読込: `WorldTimeCore/Models/AppIni.cs`
