@@ -1,6 +1,7 @@
 // 天気欄(現在の天気=METAR実測、予報=met.no)の描画。
 // データは weather.time-j.net の /data/world/ から fetch する。
 // 取得失敗・データ無しの場合は欄ごと非表示のまま(時計機能に影響しない)。
+// weather 側の URL は小文字にそろっているので、取りに行くパスだけ小文字にする。
 import { ready, pad2, wday, fmtHM } from "/assets/js/timej.js";
 
 await ready;
@@ -27,6 +28,8 @@ const SYM_JA = {
   snowandthunder: "雪と雷", snowshowersandthunder: "にわか雪と雷",
   lightssnowshowersandthunder: "にわか雪と雷", heavysnowshowersandthunder: "強いにわか雪と雷",
 };
+
+const METAR_MAX_AGE_H = 3;   // これより古い観測は出さない(通報の無い局は前回の値が残るため)
 
 const symJa = (code) => SYM_JA[(code || "").replace(/_(day|night|polartwilight)$/, "")] || "";
 
@@ -86,8 +89,10 @@ function localTime(iso) {
 }
 
 async function renderCurrent(section) {
-  const d = await getJson(`/data/world/metar/${section.dataset.icao}.json`);
-  if (!d || d.temp == null) return;
+  const d = await getJson(`/data/world/metar/${section.dataset.icao.toLowerCase()}.json`);
+  if (!d || d.temp == null || !d.time) return;
+  const ageH = Temporal.Now.instant().since(Temporal.Instant.from(d.time)).total("hours");
+  if (ageH > METAR_MAX_AGE_H) return;
   const items = [];
   items.push(`天気: ${d.wx ? wxJa(d.wx) : cloudJa(d.clouds)}`);
   items.push(`気温: ${d.temp}°C`);
@@ -103,11 +108,14 @@ async function renderCurrent(section) {
 }
 
 async function renderForecast(section) {
-  const d = await getJson(`/data/world/forecast/${section.dataset.place}.json`);
-  if (!d || !d.daily?.length) return;
+  const d = await getJson(`/data/world/forecast/${section.dataset.place.toLowerCase()}.json`);
+  const today = Temporal.Now.plainDateISO(place.tz);
+  const days = (d?.daily || []).filter(
+    (day) => Temporal.PlainDate.compare(Temporal.PlainDate.from(day.date), today) >= 0);
+  if (!days.length) return;   // 取得が止まって古い予報だけになったら隠す
   let html = '<div class="scroll-x"><table class="list"><thead><tr>' +
     "<th>日付</th><th>天気</th><th>最低/最高気温</th><th>降水量</th></tr></thead><tbody>";
-  for (const day of d.daily) {
+  for (const day of days) {
     const pd = Temporal.PlainDate.from(day.date);
     html += `<tr><td>${pd.month}/${pd.day}(${wday(pd)})</td>` +
       `<td>${symJa(day.sym) || "-"}</td>` +
