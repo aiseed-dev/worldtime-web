@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["RLBR69HS9S.net.timej.worldtime"],
+        "components": [
+          { "/": "/WorldTime/Location/*" },
+          { "/": "/WorldTime/Place/*" }
+        ]
+      }
+    ]
+  }
+}
