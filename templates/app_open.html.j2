@@ -1,0 +1,20 @@
+{% extends "base.html.j2" %}
+{# app.time-j.net の都市の URL(/WorldTime/Location/…、/WorldTime/Place/…)で返す案内。
+   アプリが入っていれば OS がアプリを開くので、ここに来るのはアプリが無い(または開けなかった)人。DESIGN.md K22 #}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<h1>アプリで開けませんでした</h1>
+<p>スマホアプリ「世界時計 - 世界の時間と時差」が入っていれば、この都市をアプリで開きます。アプリが入っていないときは、アプリを入れるか、サイトでご覧ください。</p>
+<p><a id="site-link" href="https://time-j.net/">time-j.net でこの都市を見る</a></p>
+<p class="promo-links">
+  <a href="https://apps.apple.com/jp/app/id6754836712" rel="noopener">App Store</a>
+  <a href="https://play.google.com/store/apps/details?id=net.timej.worldtime&amp;referrer=utm_source%3Dapp.time-j.net" rel="noopener">Google Play</a>
+</p>
+{% endblock %}
+{% block scripts %}
+<script>
+// /WorldTime/Place/X も /WorldTime/Location/X も、サイトの都市ページ /WorldTime/Location/X へ
+const m = location.pathname.match(/^\/WorldTime\/(?:Location|Place)\/([A-Za-z0-9_\-+\/]+?)\/?$/);
+if (m) document.getElementById("site-link").href = "https://time-j.net/WorldTime/Location/" + m[1];
+</script>
+{% endblock %}

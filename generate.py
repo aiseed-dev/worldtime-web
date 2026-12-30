@@ -634,6 +634,11 @@ def main():
     )
     # /404.html は sitemap から除外するため n_pages に数えない
 
+    # ---- app.time-j.net の都市の URL で返す案内(D6、K22)。index.html ではないので sitemap に入らない ----
+    render("app_open.html.j2", "app-open.html", ad_kind=None, canonical=None,
+           title=f"アプリで開く - {SITE}", description="世界時計アプリで都市を開く",
+           breadcrumb=None)
+
     # ---- sitemap.xml / robots.txt ----
     redirected = {f"WorldTime/Area/{a}/" for a in AREA_TO_COUNTRY}
     urls = sorted(

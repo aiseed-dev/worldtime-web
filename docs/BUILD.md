@@ -48,6 +48,7 @@ rsync -a --delete public/ deb2:/srv/timej/www/
 ```
 
 - Caddy のサイト設定 `deb2/time-j.net.caddy` は `tools/make_caddy.py` が書き出します(手で直さない)。変えたときは deb2 の `/etc/caddy/sites/time-j.net.caddy` を置き換え、`sudo -u caddy caddy validate --config /etc/caddy/Caddyfile` が通ってから `sudo systemctl reload caddy`。Caddy はほかのサイトと共有で、全体の設定は aiai の持ち場です。
+- `deb2/app.time-j.net.caddy`(「アプリで開く」の行き先、DESIGN.md K22)は手で書いたものです。deb2 の `/etc/caddy/sites/app.time-j.net.caddy` に置き、同じく validate してから reload。ファイルは time-j.net と同じ `/srv/timej/www` を使います(都市の URL では `app-open.html` を返す)。
 - 切替前の確認は名前を deb2 に向けて: `curl -sk --resolve time-j.net:443:192.168.100.3 https://time-j.net/…`
 - 本番の切替(SSL/TLS を「フル」、`time-j.net` と `www` の A レコードを deb2 へ)と戻し方は DESIGN.md §7。Cloudflare の画面と DNS はユーザーが行います。
 - 世界時計アプリのリンク用ファイルは、`well-known/` を作ってファイルを置くと generate.py が `/.well-known/` に出します(今は置いていない。DESIGN.md D6)。
