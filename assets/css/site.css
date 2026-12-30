@@ -233,6 +233,25 @@ input#q {
 }
 
 /* ---- ダークモード(OS設定連動) ---- */
+/* ---- アプリの紹介とプライバシーポリシー(/app/、/app/privacy) ---- */
+.app-page table { width: 100%; }
+.app-page .note { background: var(--brand-light); border-left: 4px solid var(--brand); padding: .2rem 1rem; margin: 1rem 0; }
+.app-page .emphasis { font-weight: 700; color: var(--brand); }
+.app-page hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+.app-back { text-align: center; margin-top: 2rem; }
+.app-hero { display: flex; align-items: center; gap: 1rem; }
+.app-hero .app-icon { width: 96px; height: 96px; flex: none; }
+.app-hero h1 { border: 0; margin: .4rem 0; }
+.store-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin: 1rem 0; }
+.store-badges img { height: 48px; width: auto; }
+.store-badges .badge-gplay { height: 70px; margin: -11px 0; }
+.screenshot-grid { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; }
+.screenshot-item { flex: 0 0 200px; margin: 0; scroll-snap-align: start; text-align: center; font-size: .9rem; }
+.screenshot-item img { width: 200px; height: auto; }
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .8rem; }
+.feature-card { border: 1px solid var(--line); border-radius: 6px; padding: .2rem .9rem; }
+.app-footer-links a { margin-right: 1.2rem; }
+
 @media (prefers-color-scheme: dark) {
   :root {
     --ink: #e2e5e9;

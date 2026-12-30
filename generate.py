@@ -113,6 +113,7 @@ UC_PAGES = [
 # 広告(AdSense)は休止中(2026-12-30、ユーザー判断。DESIGN.md K21)。True に戻すと広告が出る。
 # False の間は AdSense のプログラムを読み込まず、広告のあった所に自分のサイトの紹介(_house_ad.html.j2)を出す。
 # ads.txt と AdSense のアカウントはそのまま
+APP_PRIVACY_REVISED = "2026年12月30日"   # アプリのプライバシーポリシーの改定日(公開する日。/app/privacy)
 ADS_ENABLED = False
 
 # 広告の組合せ(templates/_ads.html.j2)。旧サイトのページ種別ごとの配置に合わせる
@@ -633,6 +634,19 @@ def main():
             '<a href="/WorldTime/ListOfCountries">国一覧</a></li></ul>'),
     )
     # /404.html は sitemap から除外するため n_pages に数えない
+
+    # ---- アプリの紹介とプライバシーポリシー(worldtime アプリのストアからリンクされる) ----
+    render("app_index.html.j2", "app/index.html", ad_kind=None,
+           title="世界時計 - 世界の時間と時差(スマホアプリ) - Time-j.net",
+           description="世界時計 - 世界の時間と時差。複数のタイムゾーンを一目で確認、時差計算、リマインダー機能を搭載したシンプルな世界時計アプリ。",
+           breadcrumb=[{"label": "世界時計", "url": "/"}, {"label": "アプリ", "url": None}])
+    render("app_privacy.html.j2", "app/privacy/index.html", ad_kind=None,
+           app_privacy_revised=APP_PRIVACY_REVISED,
+           title="「世界時計 - 世界の時間と時差」プライバシーポリシー - Time-j.net",
+           description="スマホアプリ「世界時計 - 世界の時間と時差」のプライバシーポリシー",
+           breadcrumb=[{"label": "世界時計", "url": "/"}, {"label": "アプリ", "url": "/app"},
+                       {"label": "プライバシーポリシー", "url": None}])
+    n_pages += 2
 
     # ---- app.time-j.net の都市の URL で返す案内(D6、K22)。index.html ではないので sitemap に入らない ----
     render("app_open.html.j2", "app-open.html", ad_kind=None, canonical=None,

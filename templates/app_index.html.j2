@@ -1,0 +1,71 @@
+{% extends "base.html.j2" %}
+{# アプリ「世界時計 - 世界の時間と時差」の紹介。元は timej リポジトリ frontend/app.timej.net/html/index.html(文と画像) #}
+{% block head %}
+<meta property="og:image" content="https://time-j.net/assets/app/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://time-j.net/assets/app/og-image.jpg">
+{% endblock %}
+{% block content %}
+<div class="app-page">
+<div class="app-hero">
+  <img src="/assets/app/app_icon.svg?v={{ asset_ver }}" alt="世界時計アイコン" class="app-icon" width="96" height="96">
+  <div>
+    <h1>世界時計<br>世界の時間と時差</h1>
+    <p>世界中の時間を一目で確認。シンプルで使いやすい世界時計アプリ。</p>
+  </div>
+</div>
+<div class="store-badges">
+  <a href="https://apps.apple.com/jp/app/%E4%B8%96%E7%95%8C%E6%99%82%E8%A8%88-%E4%B8%96%E7%95%8C%E3%81%AE%E6%99%82%E9%96%93%E3%81%A8%E6%99%82%E5%B7%AE/id6754836712" rel="noopener">
+    <img src="/assets/app/badges/app-store-badge-ja.svg?v={{ asset_ver }}" alt="App Storeからダウンロード" class="badge-appstore"></a>
+  <a href="https://play.google.com/store/apps/details?id=net.timej.worldtime&amp;referrer=utm_source%3Dtime-j.net" rel="noopener">
+    <img src="/assets/app/badges/google-play-badge-ja.png?v={{ asset_ver }}" alt="Google Playで手に入れよう" class="badge-gplay"></a>
+</div>
+
+<h2>スクリーンショット</h2>
+<div class="screenshot-grid">
+{% for n, t, d in [
+  ("01", "世界時計", "お気に入りの都市の時刻を一目で確認"),
+  ("02", "都市を検索", "世界中の都市を日本語・英語で検索"),
+  ("03", "詳細なタイムゾーン情報", "現在時刻、UTC差、サマータイム情報を表示"),
+  ("04", "サマータイム対応", "次のサマータイムはいつ？を解決"),
+  ("05", "時差早見表", "未来の会議調整も、この一枚で"),
+  ("06", "国の詳細情報", "複雑なタイムゾーンも完全網羅"),
+  ("07", "リマインダー機能", "「現地時間」で通知をセット"),
+  ("08", "ダークモード対応", "目に優しいダークテーマ"),
+] %}
+  <figure class="screenshot-item">
+    <img src="/assets/app/screenshots/{{ n }}_framed.png?v={{ asset_ver }}" alt="{{ t }}" width="1320" height="2864" loading="lazy">
+    <figcaption><strong>{{ t }}</strong><br>{{ d }}</figcaption>
+  </figure>
+{% endfor %}
+</div>
+
+<h2 id="features">主な機能</h2>
+<div class="feature-grid">
+  <div class="feature-card"><h3>🌍 複数都市の同時表示</h3>
+    <p>お気に入りの都市を登録して、複数のタイムゾーンを一画面で確認。ビジネスや旅行の予定管理に最適です。</p></div>
+  <div class="feature-card"><h3>⏰ 時差計算ツール</h3>
+    <p>異なるタイムゾーン間の時刻を簡単に計算。国際会議やオンラインミーティングの時間調整に便利です。</p></div>
+  <div class="feature-card"><h3>🔔 タイムゾーン対応リマインダー</h3>
+    <p>複数の都市の時刻を同時に表示するリマインダー機能。世界中のチームメンバーとの予定管理に役立ちます。</p></div>
+  <div class="feature-card"><h3>📊 時差早見表</h3>
+    <p>24時間の時差を視覚的に表示。ビジネスアワーやサマータイム切り替えも一目で確認できます。</p></div>
+  <div class="feature-card"><h3>🌓 ダークモード対応</h3>
+    <p>ライトモードとダークモードに対応。目に優しく、どんな環境でも快適に利用できます。</p></div>
+  <div class="feature-card"><h3>📱 スマホでもタブレットでも</h3>
+    <p>iPhone・iPadとAndroidのスマートフォン・タブレットに対応。どのデバイスでも同じ操作感で使えます。</p></div>
+</div>
+
+<h2>🔒 プライバシー第一の設計</h2>
+<p>本アプリは可能な限りオフラインで動作するよう設計されており、個人情報や利用状況データを開発者のサーバーに送信・保存することはありません。
+お気に入りや設定はすべて端末内にのみ保存され、広告表示や利用状況の解析も行いません。
+音声入力を使う場合のみ、OS標準の音声認識サービス（Apple / Google）が利用されます。</p>
+<p><a href="/app/privacy">プライバシーポリシーの詳細 →</a></p>
+
+<p class="app-footer-links">
+  <a href="/app/privacy">プライバシーポリシー</a>
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLScSvqDfhkN7FHlGTSvtYQ0hf47yv0LUcASNUvY5gWvMD1xhJg/viewform" target="_blank" rel="noopener noreferrer">お問い合わせ</a>
+</p>
+<p class="muted">© 2025 Yasuhiro Niji. All rights reserved.</p>
+</div>
+{% endblock %}
