@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="世界時計 - Time-j.net">
 <meta property="og:locale" content="ja_JP">
 {% block head %}{% endblock %}
-{% if ad_kind %}
+{% if ad_kind and ads_enabled %}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1546885182692889" crossorigin="anonymous"></script>
 {% endif %}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NDMMVEGBQ4"></script>
@@ -57,7 +57,7 @@ gtag('config', 'G-NDMMVEGBQ4');
 {% block content %}{% endblock %}
 {% if ad_kind %}
 {% include "_promo.html.j2" %}
-{% include "_ads.html.j2" %}
+{% if ads_enabled %}{% include "_ads.html.j2" %}{% else %}{% include "_house_ad.html.j2" %}{% endif %}
 {% endif %}
 </main>
 <footer class="site-footer">
@@ -68,7 +68,7 @@ gtag('config', 'G-NDMMVEGBQ4');
   </div>
 </footer>
 {% block scripts %}{% endblock %}
-{% if ad_kind %}
+{% if ad_kind and ads_enabled %}
 <script>
 document.querySelectorAll("ins.adsbygoogle").forEach(function (el) {
   if (el.offsetParent !== null) {   /* 画面幅で非表示のユニットは要求しない */

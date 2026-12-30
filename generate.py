@@ -110,6 +110,11 @@ UC_PAGES = [
     ("Link", "Uc/Link", "タイムゾーンに関する関係リンクについて"),
 ]
 
+# 広告(AdSense)は休止中(2026-12-30、ユーザー判断。DESIGN.md K21)。True に戻すと広告が出る。
+# False の間は AdSense のプログラムを読み込まず、広告のあった所に自分のサイトの紹介(_house_ad.html.j2)を出す。
+# ads.txt と AdSense のアカウントはそのまま
+ADS_ENABLED = False
+
 # 広告の組合せ(templates/_ads.html.j2)。旧サイトのページ種別ごとの配置に合わせる
 #   detail: 300x250 x2 + 970x90(広い画面のみ)+ 関連コンテンツ
 #   home  : 336x280 x2(2 つ目は広い画面のみ)+ 関連コンテンツ
@@ -205,6 +210,7 @@ def main():
     def render(template, path, **ctx):
         ctx.setdefault("asset_ver", ASSET_VER)
         ctx.setdefault("ad_kind", AD_KIND.get(template, "list"))
+        ctx.setdefault("ads_enabled", ADS_ENABLED)
         url = "https://www.time-j.net/" + path.removesuffix("index.html").rstrip("/")
         ctx.setdefault("canonical", url)
         out(path, env.get_template(template).render(**ctx))
@@ -577,6 +583,8 @@ def main():
         ("PrivacyPolicy", "免責事項・プライバシーポリシー", "免責事項・プライバシーポリシー"),
     ]:
         body = (ROOT / "templates" / "pages" / f"{name}.html").read_text(encoding="utf-8")
+        # プライバシーポリシーの広告の記述は広告の有無に合わせる
+        body = env.from_string(body).render(ads_enabled=ADS_ENABLED)
         render(
             "page.html.j2",
             f"{name}/index.html",
