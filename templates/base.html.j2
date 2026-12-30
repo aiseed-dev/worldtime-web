@@ -53,7 +53,7 @@ gtag('config', 'G-NDMMVEGBQ4');
 </nav>
 {% endif %}
 <main>
-<h1>{{ header }}</h1>
+{% if header %}<h1>{{ header }}</h1>{% endif %}
 {% block content %}{% endblock %}
 {% if ad_kind %}
 {% include "_promo.html.j2" %}

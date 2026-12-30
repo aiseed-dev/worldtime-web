@@ -114,6 +114,7 @@ UC_PAGES = [
 # False の間は AdSense のプログラムを読み込まず、広告のあった所に自分のサイトの紹介(_house_ad.html.j2)を出す。
 # ads.txt と AdSense のアカウントはそのまま
 APP_PRIVACY_REVISED = "2026年12月30日"   # アプリのプライバシーポリシーの改定日(公開する日。/app/privacy)
+DISCORD_INVITE = None   # テスター募集(/app/test)の Discord 招待リンク。None の間はボタンを「準備中」にする
 ADS_ENABLED = False
 
 # 広告の組合せ(templates/_ads.html.j2)。旧サイトのページ種別ごとの配置に合わせる
@@ -646,7 +647,14 @@ def main():
            description="スマホアプリ「世界時計 - 世界の時間と時差」のプライバシーポリシー",
            breadcrumb=[{"label": "世界時計", "url": "/"}, {"label": "アプリ", "url": "/app"},
                        {"label": "プライバシーポリシー", "url": None}])
-    n_pages += 2
+    render("app_test.html.j2", "app/test/index.html", ad_kind=None,
+           discord_invite=DISCORD_INVITE,
+           header="世界時計アプリを試してくれる方を募集しています",
+           title="世界時計アプリのテスター募集 - Time-j.net",
+           description="スマホアプリ「世界時計 - 世界の時間と時差」の公開前の版を試してくれる方を募集しています。",
+           breadcrumb=[{"label": "世界時計", "url": "/"}, {"label": "アプリ", "url": "/app"},
+                       {"label": "テスター募集", "url": None}])
+    n_pages += 3
 
     # ---- app.time-j.net の都市の URL で返す案内(D6、K22)。index.html ではないので sitemap に入らない ----
     render("app_open.html.j2", "app-open.html", ad_kind=None, canonical=None,

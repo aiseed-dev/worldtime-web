@@ -251,6 +251,10 @@ input#q {
 .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .8rem; }
 .feature-card { border: 1px solid var(--line); border-radius: 6px; padding: .2rem .9rem; }
 .app-footer-links a { margin-right: 1.2rem; }
+.app-test-link { background: var(--brand-light); border-left: 4px solid var(--brand); padding: .5rem 1rem; }
+.app-join { margin: 1rem 0; }
+.app-join-button { display: inline-block; padding: .6rem 1.4rem; border-radius: 6px; background: var(--brand); color: var(--bg); font-weight: bold; text-decoration: none; }
+.app-join-button.is-pending { background: var(--line); color: var(--muted); }
 
 @media (prefers-color-scheme: dark) {
   :root {

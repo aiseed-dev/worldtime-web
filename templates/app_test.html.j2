@@ -1,0 +1,39 @@
+{% extends "base.html.j2" %}
+{# 世界時計アプリのテスター募集(Worldtime 管理者の依頼、2026-12-31)。
+   謝礼・特典に読める言葉は入れない(Apple 審査ガイドライン 2.2)。Discord は普通のリンクだけ(ウィジェットなど外のプログラムは読み込まない、K21)。
+   招待リンクは generate.py の DISCORD_INVITE。None の間はボタンを「準備中」にする #}
+{% block content %}
+<div class="app-page">
+<p>公開前の新しい版を先に使って、気づいたことを教えてください。海外にお住まいの方、サマータイムのある地域の方、古い機種や大きな画面をお使いの方の声は、特に助かります。</p>
+
+<h2>お願いすること</h2>
+<ul>
+  <li>Discord で、ときどき「これを試してください」とお知らせします。1 回 1 分ほどです。</li>
+  <li>できたか、できなかったかを返信してください。画面の写真があると助かります。</li>
+  <li>できるときだけで構いません。いつでもやめられます。</li>
+</ul>
+
+<h2>参加のしかた</h2>
+<ul>
+  <li>下のボタンから Discord に入り、お使いの機種(例: iPhone 15、Pixel 8a)を書いてください。</li>
+  <li>テスト版の入れ方は、準備ができしだい Discord でお知らせします。</li>
+</ul>
+<p class="app-join">
+{% if discord_invite %}
+  <a class="app-join-button" href="{{ discord_invite }}" rel="noopener">Discord に参加する</a>
+{% else %}
+  <span class="app-join-button is-pending">Discord に参加する(準備中)</span>
+{% endif %}
+</p>
+
+<h2>ご確認ください</h2>
+<ul>
+  <li>無償のお願いです。謝礼はありません。</li>
+  <li>公開前の版なので、不具合が残っていることがあります。</li>
+  <li>Discord では、本名、住所、メールアドレスなどを書かないでください。写真に予定や通知が写っていないかも確かめてください。</li>
+  <li>Discord は 13 歳以上の方が使えます。</li>
+</ul>
+
+<p class="app-back"><a href="/app">アプリの紹介に戻る</a></p>
+</div>
+{% endblock %}
