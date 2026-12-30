@@ -114,7 +114,7 @@ UC_PAGES = [
 # False の間は AdSense のプログラムを読み込まず、広告のあった所に自分のサイトの紹介(_house_ad.html.j2)を出す。
 # ads.txt と AdSense のアカウントはそのまま
 APP_PRIVACY_REVISED = "2026年12月30日"   # アプリのプライバシーポリシーの改定日(公開する日。/app/privacy)
-DISCORD_INVITE = None   # テスター募集(/app/test)の Discord 招待リンク。None の間はボタンを「準備中」にする
+DISCORD_INVITE = "https://discord.gg/hXW67pau5y"   # テスター募集(/app/test)の Discord 招待リンク。None の間はボタンを「準備中」にする
 ADS_ENABLED = False
 
 # 広告の組合せ(templates/_ads.html.j2)。旧サイトのページ種別ごとの配置に合わせる
