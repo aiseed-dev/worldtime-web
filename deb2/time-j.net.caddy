@@ -96,6 +96,67 @@ time-j.net, www.time-j.net {
 		/WorldTime/now/ /
 		/worldtime/now /
 		/worldtime/now/ /
+		/WorldTime /
+		/WorldTime/ /
+		/WorldTime/Home /
+		/WorldTime/Home/ /
+		/Home /
+		/Home/ /
+		/WorldTime/Country/AD/ /WorldTime/Location/Europe/Andorra
+		/WorldTime/Country/AI/ /WorldTime/Location/America/Anguilla
+		/WorldTime/Country/AW/ /WorldTime/Location/America/Aruba
+		/WorldTime/Country/BB/ /WorldTime/Location/America/Barbados
+		/WorldTime/Country/BL/ /WorldTime/Location/America/St_Barthelemy
+		/WorldTime/Country/BM/ /WorldTime/Location/Atlantic/Bermuda
+		/WorldTime/Country/BV/ /WorldTime/Location/Atlantic/Bouvet
+		/WorldTime/Country/CC/ /WorldTime/Location/Indian/Cocos
+		/WorldTime/Country/CP/ /WorldTime/Location/Pacific/Clipperton
+		/WorldTime/Country/CW/ /WorldTime/Location/America/Curacao
+		/WorldTime/Country/CX/ /WorldTime/Location/Indian/Christmas
+		/WorldTime/Country/DJ/ /WorldTime/Location/Africa/Djibouti
+		/WorldTime/Country/DM/ /WorldTime/Location/America/Dominica
+		/WorldTime/Country/FO/ /WorldTime/Location/Atlantic/Faroe
+		/WorldTime/Country/GD/ /WorldTime/Location/America/Grenada
+		/WorldTime/Country/GG/ /WorldTime/Location/Europe/Guernsey
+		/WorldTime/Country/GI/ /WorldTime/Location/Europe/Gibraltar
+		/WorldTime/Country/GP/ /WorldTime/Location/America/Guadeloupe
+		/WorldTime/Country/GU/ /WorldTime/Location/Pacific/Guam
+		/WorldTime/Country/HK/ /WorldTime/Location/Asia/Hong_Kong
+		/WorldTime/Country/IM/ /WorldTime/Location/Europe/Isle_of_Man
+		/WorldTime/Country/JE/ /WorldTime/Location/Europe/Jersey
+		/WorldTime/Country/KY/ /WorldTime/Location/America/Cayman
+		/WorldTime/Country/LC/ /WorldTime/Location/America/St_Lucia
+		/WorldTime/Country/LU/ /WorldTime/Location/Europe/Luxembourg
+		/WorldTime/Country/MC/ /WorldTime/Location/Europe/Monaco
+		/WorldTime/Country/MO/ /WorldTime/Location/Asia/Macau
+		/WorldTime/Country/MQ/ /WorldTime/Location/America/Martinique
+		/WorldTime/Country/MS/ /WorldTime/Location/America/Montserrat
+		/WorldTime/Country/MT/ /WorldTime/Location/Europe/Malta
+		/WorldTime/Country/NF/ /WorldTime/Location/Pacific/Norfolk
+		/WorldTime/Country/NR/ /WorldTime/Location/Pacific/Nauru
+		/WorldTime/Country/NU/ /WorldTime/Location/Pacific/Niue
+		/WorldTime/Country/PN/ /WorldTime/Location/Pacific/Pitcairn
+		/WorldTime/Country/PW/ /WorldTime/Location/Pacific/Palau
+		/WorldTime/Country/RE/ /WorldTime/Location/Indian/Reunion
+		/WorldTime/Country/SG/ /WorldTime/Location/Asia/Singapore
+		/WorldTime/Country/SM/ /WorldTime/Location/Europe/San_Marino
+		/WorldTime/Country/SX/ /WorldTime/Location/America/Lower_Princes
+		/WorldTime/Country/VA/ /WorldTime/Location/Europe/Vatican
+		/WorldTime/Country/YT/ /WorldTime/Location/Indian/Mayotte
+		/WorldTime/Country/AC/ /WorldTime/Location/Atlantic/Ascension
+		/WorldTime/Country/AN/ /WorldTime/Location/America/Curacao
+		/WorldTime/Country/DG/ /WorldTime/Location/Indian/Chagos
+		/WorldTime/Country/EA/ /WorldTime/Location/Africa/Ceuta
+		/WorldTime/Country/IC/ /WorldTime/Location/Atlantic/Canary
+		/WorldTime/Country/TA/ /WorldTime/Location/Atlantic/Tristan_da_Cunha
+		/WorldTime/US/ /WorldTime/Country/US
+		/WorldTime/CA/ /WorldTime/Country/CA
+		/WorldTime/AU/ /WorldTime/Country/AU
+		/WorldTime/BR/ /WorldTime/Country/BR
+		/WorldTime/MX/ /WorldTime/Country/MX
+		/WorldTime/RU/ /WorldTime/Country/RU
+		/WorldTime/EU/ /WorldTime/Country/EU
+		/WorldTime/AQ/ /WorldTime/Country/AQ
 		default ""
 	}
 	@to301 vars_regexp {to301} .
@@ -109,8 +170,14 @@ time-j.net, www.time-j.net {
 	}
 	@to302 vars_regexp {to302} .
 	redir @to302 {to302} 302
-	@region path_regexp region ^/Region/(.+)$
-	redir @region /WorldTime/Area/{re.region.1} 301
+	@prefix1 path_regexp prefix1 ^/Region/(.+)$
+	redir @prefix1 /WorldTime/Area/{re.prefix1.1} 301
+	@prefix2 path_regexp prefix2 ^/WorldTime/Place/(.+)$
+	redir @prefix2 /WorldTime/Location/{re.prefix2.1} 301
+	@prefix3 path_regexp prefix3 ^/WorldTime/LocationIndex/x(.+)$
+	redir @prefix3 /WorldTime/LocationIndex 301
+	@prefix4 path_regexp prefix4 ^/WorldTime/ListOfCountries/x(.+)$
+	redir @prefix4 /WorldTime/ListOfCountries 301
 	# the old site did not care about the case of WorldTime, and links to it as /worldTime/ itself
 	@worldtime {
 		path_regexp worldtime ^/(?i:worldtime)/(.+)$

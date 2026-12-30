@@ -74,8 +74,9 @@ function reckonerTable(offsetNs, caption) {
   const diffUtcMin = Number(BigInt(offsetNs) / 60_000_000_000n);
   const rows = [
     ["現地時間", (n) => n, true],
-    ["日本時間", (n) => ((n - Math.trunc(diffJstMin / 60)) % 24 + 24) % 24, true],
-    ["UTC", (n) => ((n - Math.trunc(diffUtcMin / 60)) % 24 + 24) % 24, false],
+    // 現地 n 時ちょうどの時刻の「時」。30 分・45 分の差は切り捨て、分は表の下に書く(旧サイトと同じ)
+    ["日本時間", (n) => ((Math.floor((n * 60 - diffJstMin) / 60) % 24) + 24) % 24, true],
+    ["UTC", (n) => ((Math.floor((n * 60 - diffUtcMin) / 60) % 24) + 24) % 24, false],
   ];
   let html = caption ? `<div class="next">${caption}</div>` : "";
   html += '<div class="scroll-x"><table class="wtable"><tbody>';
@@ -89,9 +90,9 @@ function reckonerTable(offsetNs, caption) {
     html += "</tr>";
   }
   html += "</tbody></table></div>";
-  const m = ((diffJstMin % 60) + 60) % 60;
+  const m = (((-diffJstMin) % 60) + 60) % 60;
   if (m !== 0) {
-    html += `<p>分の差もあります。正確な変換には上の「日本時間との変換」を使ってください。</p>`;
+    html += `<p>日本時間と UTC の欄の時刻には ${m} 分を加えてください。正確な変換には上の「日本時間との変換」を使ってください。</p>`;
   }
   return html;
 }

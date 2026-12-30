@@ -150,7 +150,16 @@ LEGACY_LOWERCASE = [
 
 # 旧サイトのスマホ用「世界の現在時刻」(静的版には無い)→ トップへ 301。
 # 世界時計アプリのリンク(deep_link_service.dart)もこの URL を使う
-LEGACY_TO_HOME = ["/WorldTime/Now", "/WorldTime/now", "/worldtime/now"]
+LEGACY_TO_HOME = ["/WorldTime/Now", "/WorldTime/now", "/worldtime/now",
+                  # 旧サイトはこれらもトップを返していた(301 または 200。2026-12-30 の検査で確認)
+                  "/WorldTime", "/WorldTime/Home", "/Home"]
+
+# 旧サイトの前方一致の URL(_redirects の * と :splat。2026-12-30 の検査で確認)
+LEGACY_PREFIX = [
+    ("/WorldTime/Place/*", "/WorldTime/Location/:splat"),      # 都市ページの別名(アプリも使う形)
+    ("/WorldTime/LocationIndex/x*", "/WorldTime/LocationIndex"),  # 旧スマホ用の50音別ページ
+    ("/WorldTime/ListOfCountries/x*", "/WorldTime/ListOfCountries"),
+]
 
 AIUEO_ROWS = [
     ("あ行", "あいうえお"), ("か行", "かきくけこ"), ("さ行", "さしすせそ"),
@@ -575,6 +584,14 @@ def main():
     for old_path in LEGACY_TO_HOME:
         for variant in (old_path, old_path + "/"):
             redirects.append(f"{variant} / 301")
+    for src, dst in LEGACY_PREFIX:
+        redirects.append(f"{src} {dst} 301")
+    # 旧サイトは転送元の末尾に / が付いても転送した(/WorldTime/Country/SG/、/WorldTime/US/ など)
+    sources = {r.split()[0] for r in redirects}
+    for r in list(redirects):
+        src, dst, code = r.split()
+        if "*" not in src and not src.endswith("/") and src + "/" not in sources:
+            redirects.append(f"{src}/ {dst} {code}")
     (PUBLIC / "_redirects").write_text("\n".join(redirects) + "\n", encoding="utf-8")
 
     # ---- 静的ページ ----
