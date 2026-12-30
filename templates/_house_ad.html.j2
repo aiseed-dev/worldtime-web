@@ -1,7 +1,28 @@
-{# 広告(AdSense)を休止している間、広告のあった所に出す自分のアプリの案内。外のプログラム・Cookie は使わない。
-   いまは世界時計アプリのテスター募集(/app/test)。謝礼・特典に読める言葉は入れない(Apple 審査ガイドライン 2.2) #}
-<aside class="promo house-ad" aria-label="テスター募集">
-  <p class="promo-title">世界時計アプリを試してくれる方を募集しています</p>
-  <p>公開前の新しい版を先に使って、気づいたことを教えてください。1 回 1 分ほどで、いつでもやめられます。</p>
-  <p class="promo-links"><a href="/app/test">参加のしかたを見る</a></p>
+{# 広告(AdSense)を休止している間、広告のあった所に出す自分のアプリ・サイトの案内。外のプログラム・Cookie は使わない。
+   開くたびに 1 つを選んで出す(K24)。JS が無いときは先頭だけ出る。足すときは下の並びに 1 行。
+   謝礼・特典に読める言葉は入れない(テスター募集、Apple 審査ガイドライン 2.2) #}
+{% set house_ads = [
+  ("テスター募集", "世界時計アプリを試してくれる方を募集しています",
+   "公開前の新しい版を先に使って、気づいたことを教えてください。1 回 1 分ほどで、いつでもやめられます。",
+   "/app/test", "参加のしかたを見る"),
+  ("姉妹サイトの紹介", "気温と雨量の統計(weather.time-j.net)",
+   "全国のアメダスの今日の気温、10分ごとの実況、暑さ・寒さのランキング、各地の雨温図。1880年からの観測を、個人で集計しています。",
+   "https://weather.time-j.net/", "weather.time-j.net を見る"),
+  ("コミュニティの紹介", "Discord のコミュニティ「time-j.net」",
+   "気象・時間・暦について話すコミュニティです。どなたでも参加できます。",
+   discord_invite, "Discord「time-j.net」に参加する"),
+] | selectattr(3) | list %}
+{% for label, title, body, url, link in house_ads %}
+<aside class="promo house-ad" aria-label="{{ label }}" data-house-ad{% if not loop.first %} hidden{% endif %}>
+  <p class="promo-title">{{ title }}</p>
+  <p>{{ body }}</p>
+  <p class="promo-links"><a href="{{ url }}"{% if url.startswith("http") %} rel="noopener"{% endif %}>{{ link }}</a></p>
 </aside>
+{% endfor %}
+<script>
+(function () {
+  var a = document.querySelectorAll("[data-house-ad]");
+  var n = Math.floor(Math.random() * a.length);
+  for (var i = 0; i < a.length; i++) a[i].hidden = (i !== n);
+})();
+</script>

@@ -222,6 +222,7 @@ def main():
         ctx.setdefault("asset_ver", ASSET_VER)
         ctx.setdefault("ad_kind", AD_KIND.get(template, "list"))
         ctx.setdefault("ads_enabled", ADS_ENABLED)
+        ctx.setdefault("discord_invite", DISCORD_INVITE)
         url = "https://www.time-j.net/" + path.removesuffix("index.html").rstrip("/")
         ctx.setdefault("canonical", url)
         out(path, env.get_template(template).render(**ctx))
