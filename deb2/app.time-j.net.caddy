@@ -1,7 +1,8 @@
 # app.time-j.net on deb2 (/etc/caddy/sites/app.time-j.net.caddy): the host for "open in the app" links (DESIGN.md K22).
 # With the worldtime app installed, the OS opens /WorldTime/Location/<ID> and /WorldTime/Place/<ID> in the app
 # before any request reaches here. Without it, those paths show /app-open.html (store links, a link to the site page).
-# /.well-known/ is served as-is, 200 and no redirect (the app-link files, same as time-j.net and www).
+# /.well-known/ is served from /_app/.well-known/ (200, no redirect): the app-link files for this host only,
+# so they can be here before time-j.net and www get them (generate.py copies app-links-pending/ there).
 # Everything else goes to time-j.net. Files are the same folder as time-j.net. Written by hand.
 # Cloudflare is in front; the certificate is self-signed (SSL/TLS mode "Full").
 app.time-j.net {
@@ -19,6 +20,7 @@ app.time-j.net {
 	header @aasa Content-Type "application/json"
 	@city path_regexp city ^/WorldTime/(Location|Place)/.+$
 	handle /.well-known/* {
+		rewrite * /_app{path}
 		file_server
 	}
 	handle /assets/* {

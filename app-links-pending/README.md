@@ -1,9 +1,11 @@
-# アプリのリンク用ファイル(まだ置かない)
+# アプリのリンク用ファイル(time-j.net と www にはまだ置かない)
 
 DESIGN.md K22。中身は worldtime リポジトリ doc/deep_links_server_setup.md(0215025)と同じ。
 指紋は Play Console の「アプリ署名鍵」の SHA-256(ユーザーが 2026-12-30 にコピー)。
 
-**置くのは、Worldtime 管理者が知らせてから(Google Play の審査が通り、1.2.0 を公開する直前)。**
+**app.time-j.net には先に出す**(2026-12-31、iOS の実機確認のため。generate.py が /_app/.well-known/ に写し、app.time-j.net の Caddy が /.well-known/ をそこへ読み替える。古い版のアプリは app.time-j.net を知らないので影響しない)。
+
+**time-j.net と www に置くのは、Worldtime 管理者が知らせてから(Google Play の審査が通り、1.2.0 を公開する直前)。**
 今置くと、公開中の古い版がサイトの全ページのリンクを取ってしまう。
 
 置くとき:

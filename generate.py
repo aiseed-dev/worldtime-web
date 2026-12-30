@@ -690,9 +690,15 @@ def main():
         js.write_text(code, encoding="utf-8")
     shutil.copy(ASSETS_IMG / "favicon.ico", PUBLIC / "favicon.ico")
     # 世界時計アプリのリンク用ファイル(assetlinks.json、apple-app-site-association)。
-    # 置くかどうかは未決(DESIGN.md D6)。well-known/ を作ればそのまま /.well-known/ に出る
+    # アプリのリンク用ファイル(DESIGN.md K22)。well-known/ を作ればそのまま /.well-known/ に出る(3 ホストとも)
     if (ROOT / "well-known").is_dir():
         shutil.copytree(ROOT / "well-known", PUBLIC / ".well-known")
+    # app.time-j.net だけに先に出す分: /_app/.well-known/ に置き、app.time-j.net の Caddy が
+    # /.well-known/ をここへ読み替える。time-j.net と www の /.well-known/ には出ない
+    pend = ROOT / "app-links-pending"
+    if pend.is_dir():
+        shutil.copytree(pend, PUBLIC / "_app" / ".well-known",
+                        ignore=shutil.ignore_patterns("README.md"))
     for img in ["uc/earth.png",
                 "DaylightSaving-World-Subdivisions7.png",
                 "DaylightSaving-World-Subdivisions5.png"]:
