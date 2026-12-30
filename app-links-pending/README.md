@@ -5,14 +5,19 @@ DESIGN.md K22。中身は worldtime リポジトリ doc/deep_links_server_setup.
 
 **app.time-j.net には先に出す**(2026-12-31、iOS の実機確認のため。generate.py が /_app/.well-known/ に写し、app.time-j.net の Caddy が /.well-known/ をそこへ読み替える。古い版のアプリは app.time-j.net を知らないので影響しない)。
 
-**time-j.net と www に置くのは、Worldtime 管理者が知らせてから(Google Play の審査が通り、1.2.0 を公開する直前)。**
-今置くと、公開中の古い版がサイトの全ページのリンクを取ってしまう。
+**time-j.net と www には、2 つのファイルを別々の時期に置く。どちらも Worldtime 管理者が知らせてから。**
 
-置くとき:
+| ファイル | 置く時期 | 早く置くと |
+|---|---|---|
+| assetlinks.json | Android 1.2.0 を Google Play で公開する直前 | 公開中の古い Android 版がサイトの全ページのリンクを取り、都市も開けない |
+| apple-app-site-association | iOS 1.2.0 を App Store で公開する直前(Android より後) | 公開中の iOS 1.0 が都市ページのリンクでアプリを開くが、都市の画面へ移れない |
 
-    git mv app-links-pending well-known && git rm -q --cached well-known/README.md && rm well-known/README.md
-    ./.venv/bin/python generate.py      # well-known/ → public/.well-known/
+置くとき(ファイル 1 つずつ。app-links-pending/ はそのまま残す。app.time-j.net はここから出ている):
+
+    mkdir -p well-known
+    cp app-links-pending/assetlinks.json well-known/              # Android の時
+    cp app-links-pending/apple-app-site-association well-known/   # iOS の時
+    ./.venv/bin/python generate.py      # well-known/ → public/.well-known/(time-j.net と www)
     rsync -a --delete public/ deb2:/srv/timej/www/
 
-time-j.net、www、app.time-j.net の 3 つとも同じ /srv/timej/www なので、1 回で揃う。
-Caddy は apple-app-site-association を application/json で返す設定済み。
+Caddy の変更は要らない(apple-app-site-association を application/json で返す設定は time-j.net にもある)。
