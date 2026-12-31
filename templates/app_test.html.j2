@@ -1,10 +1,43 @@
 {% extends "base.html.j2" %}
-{# 世界時計アプリのテスター募集(Worldtime 管理者の依頼、2026-12-31)。
+{# 世界時計アプリのテスター募集(Worldtime 管理者の依頼、2026-12-31、K24)。
    謝礼・特典に読める言葉は入れない(Apple 審査ガイドライン 2.2)。Discord は普通のリンクだけ(ウィジェットなど外のプログラムは読み込まない、K21)。
-   招待リンクは generate.py の DISCORD_INVITE。None の間はボタンを「準備中」にする #}
+   リンクは generate.py の DISCORD_INVITE / TESTFLIGHT_URL / PLAY_TEST_URL / ANDROID_GROUP_URL。
+   None のボタンは灰色で「(準備中)」、ANDROID_GROUP_URL が None の間は協力者の欄を出さない。
+   テスト版のリンクはこのページだけに置く(/app と広告の枠からはこのページへ)。
+   QR コード(assets/app/qr-app-test.svg)は https://time-j.net/app/test を静的な画像にしたもの。作り方は docs/BUILD.md #}
+{% macro join_button(url, label) -%}
+{% if url %}<a class="app-join-button" href="{{ url }}" rel="noopener">{{ label }}</a>{% else %}<span class="app-join-button is-pending">{{ label }}(準備中)</span>{% endif %}
+{%- endmacro %}
 {% block content %}
 <div class="app-page">
 <p>公開前の新しい版を先に使って、気づいたことを教えてください。海外にお住まいの方、サマータイムのある地域の方、古い機種や大きな画面をお使いの方の声は、特に助かります。</p>
+
+<h2 id="install">世界時計 1.2.0 のテスト版を試してください</h2>
+<div class="app-install">
+<div>
+<p>登録は要りません。リンクから入れて、使ってみてください。</p>
+<p class="app-join">
+  {{ join_button(testflight_url, "iPhone・iPad で試す") }}
+  {{ join_button(play_test_url, "Android で試す") }}
+</p>
+</div>
+<figure class="app-qr">
+  <img src="/assets/app/qr-app-test.svg?v={{ asset_ver }}" alt="このページ(https://time-j.net/app/test)の QR コード" width="132" height="132">
+  <figcaption>スマートフォンで開く</figcaption>
+</figure>
+</div>
+<h3>入れ方</h3>
+<ul>
+  <li>iPhone・iPad: iOS 15 以降。先に App Store から Apple のアプリ「TestFlight」を入れてください。</li>
+  <li>Android: 「テスターになる」を押すと、Google Play から入れられます。</li>
+  <li>今のアプリが入っている場合は、テスト版に置き換わります。</li>
+</ul>
+<h3>試してほしいこと</h3>
+<ul>
+  <li>都市を追加する</li>
+  <li>リマインダーを使う</li>
+  <li>ホーム画面にウィジェットを置く(iPhone は iOS 17 以降)</li>
+</ul>
 
 <h2>お願いすること</h2>
 <ul>
@@ -13,19 +46,31 @@
   <li>できるときだけで構いません。いつでもやめられます。</li>
 </ul>
 
+{% if testflight_url or play_test_url %}
+<h2>気づいたことの伝え方</h2>
+<ul>
+  <li>気づいたことは、Discord「time-j.net」の「アプリを試す」に書いてください。</li>
+  <li>「time-j.net」は、気象・時間・暦について話すコミュニティです。アプリを試さない方も参加できます。</li>
+</ul>
+{% else %}
 <h2>参加のしかた</h2>
 <ul>
   <li>下のボタンから Discord のコミュニティ「time-j.net」に入ってください。登録は要りません。</li>
   <li>準備ができしだい、「アプリを試す」のチャンネルにテスト版のリンクを貼ります。リンクから入れて、使ってみてください。</li>
   <li>「time-j.net」は、気象・時間・暦について話すコミュニティです。アプリを試さない方も参加できます。</li>
 </ul>
-<p class="app-join">
-{% if discord_invite %}
-  <a class="app-join-button" href="{{ discord_invite }}" rel="noopener">Discord「time-j.net」に参加する</a>
-{% else %}
-  <span class="app-join-button is-pending">Discord「time-j.net」に参加する(準備中)</span>
 {% endif %}
+<p class="app-join">
+  {{ join_button(discord_invite, "Discord「time-j.net」に参加する") }}
 </p>
+{% if android_group_url %}
+
+<h2 id="android-group">新しい Android アプリの協力者も募集しています</h2>
+<p>個人が Android の新しいアプリを公開するには、12 人以上に 14 日間続けて試してもらう必要があります。グループに入っておいていただくと、新しいアプリができたときに Discord でお知らせします。無償のお願いです。</p>
+<p class="app-join">
+  {{ join_button(android_group_url, "協力者のグループに入る") }}
+</p>
+{% endif %}
 
 <h2>ご確認ください</h2>
 <ul>

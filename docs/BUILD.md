@@ -60,3 +60,11 @@ rsync -a --delete public/ deb2:/srv/timej/www/
 - **ローカルで天気欄を確認する場合**: weather.js は localhost では同一オリジンの `/data/world/` を見るので、
   `cp -r ../weather/WeatherStatic/public/data/world public/data/world`
   で最新データをコピーしてください(public/ は再生成で消えるため、必要なときに都度コピー)。
+
+## テスト版のページの QR コード
+
+`assets/app/qr-app-test.svg` は https://time-j.net/app/test の QR コード(静的な画像、外のサービスは使わない)。URL を変えたときだけ作り直す。qrcode が入っている Python で:
+
+```
+python -c "import qrcode, qrcode.image.svg as s; qrcode.make('https://time-j.net/app/test', image_factory=s.SvgPathFillImage, box_size=10, border=2, error_correction=qrcode.constants.ERROR_CORRECT_M).save('assets/app/qr-app-test.svg')"
+```

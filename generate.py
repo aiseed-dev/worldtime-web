@@ -115,6 +115,9 @@ UC_PAGES = [
 # ads.txt と AdSense のアカウントはそのまま
 APP_PRIVACY_REVISED = "2026年12月30日"   # アプリのプライバシーポリシーの改定日(公開する日。/app/privacy)
 DISCORD_INVITE = "https://discord.gg/hXW67pau5y"   # テスター募集(/app/test)の Discord 招待リンク。None の間はボタンを「準備中」にする
+TESTFLIGHT_URL = None      # 世界時計テスト版: iPhone・iPad(TestFlight の公開リンク)。/app/test だけに置く
+PLAY_TEST_URL = None       # 世界時計テスト版: Android(Google Play のオープン テスト)。/app/test だけに置く
+ANDROID_GROUP_URL = None   # 新しい Android アプリの協力者が入る Google グループ。None の間は /app/test の欄と広告の枠の案内を出さない
 ADS_ENABLED = False
 
 # 広告の組合せ(templates/_ads.html.j2)。旧サイトのページ種別ごとの配置に合わせる
@@ -223,6 +226,9 @@ def main():
         ctx.setdefault("ad_kind", AD_KIND.get(template, "list"))
         ctx.setdefault("ads_enabled", ADS_ENABLED)
         ctx.setdefault("discord_invite", DISCORD_INVITE)
+        ctx.setdefault("testflight_url", TESTFLIGHT_URL)
+        ctx.setdefault("play_test_url", PLAY_TEST_URL)
+        ctx.setdefault("android_group_url", ANDROID_GROUP_URL)
         url = "https://www.time-j.net/" + path.removesuffix("index.html").rstrip("/")
         ctx.setdefault("canonical", url)
         out(path, env.get_template(template).render(**ctx))
@@ -649,7 +655,6 @@ def main():
            breadcrumb=[{"label": "世界時計", "url": "/"}, {"label": "アプリ", "url": "/app"},
                        {"label": "プライバシーポリシー", "url": None}])
     render("app_test.html.j2", "app/test/index.html", ad_kind=None,
-           discord_invite=DISCORD_INVITE,
            header="世界時計アプリを試してくれる方を募集しています",
            title="世界時計アプリのテスター募集 - Time-j.net",
            description="スマホアプリ「世界時計 - 世界の時間と時差」の公開前の版を試してくれる方を募集しています。",

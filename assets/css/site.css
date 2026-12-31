@@ -252,7 +252,13 @@ input#q {
 .feature-card { border: 1px solid var(--line); border-radius: 6px; padding: .2rem .9rem; }
 .app-footer-links a { margin-right: 1.2rem; }
 .app-test-link { background: var(--brand-light); border-left: 4px solid var(--brand); padding: .5rem 1rem; }
-.app-join { margin: 1rem 0; }
+.app-join { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.app-install { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; }
+.app-qr { display: none; }
+@media (min-width: 768px) {
+  .app-qr { display: block; flex: none; margin: 0; text-align: center; font-size: .85rem; color: var(--muted); }
+  .app-qr img { display: block; width: 132px; height: 132px; }
+}
 .app-join-button { display: inline-block; padding: .6rem 1.4rem; border-radius: 6px; background: var(--brand); color: var(--bg); font-weight: bold; text-decoration: none; }
 .app-join-button.is-pending { background: var(--line); color: var(--muted); }
 
