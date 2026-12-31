@@ -7,6 +7,9 @@ DESIGN.md K22。中身は worldtime リポジトリ doc/deep_links_server_setup.
 
 **time-j.net と www には、2 つのファイルを別々の時期に置く。どちらも Worldtime 管理者が知らせてから。**
 
+- assetlinks.json: **2026-12-31 に置いた**(well-known/)。Play Console のデジタル アセット リンクの確認が失敗したため。公開中の Android 1.0.0 の端末では、1.2.0 に更新されるまでサイトのリンクがアプリで開くことがある(承知のうえ)。問題が出たら well-known/assetlinks.json を消して作り直せば戻る
+- apple-app-site-association: まだ置かない
+
 | ファイル | 置く時期 | 早く置くと |
 |---|---|---|
 | assetlinks.json | Android 1.2.0 を Google Play で公開する直前 | 公開中の古い Android 版がサイトの全ページのリンクを取り、都市も開けない |
