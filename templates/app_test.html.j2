@@ -28,8 +28,12 @@
 </div>
 <h3>入れ方</h3>
 <ul>
-  <li>iPhone・iPad: iOS 15 以降。先に App Store から Apple のアプリ「TestFlight」を入れてください。</li>
+  <li>iPhone・iPad: iOS 16 以降(今の TestFlight の条件)。先に App Store から Apple のアプリ「TestFlight」を入れてください。</li>
+{% if play_test_url %}
   <li>Android: 「テスターになる」を押すと、Google Play から入れられます。</li>
+{% else %}
+  <li>Android: 準備中です。準備ができしだい、Discord「time-j.net」の「アプリを試す」でお知らせします。</li>
+{% endif %}
   <li>今のアプリが入っている場合は、テスト版に置き換わります。</li>
 </ul>
 <h3>試してほしいこと</h3>

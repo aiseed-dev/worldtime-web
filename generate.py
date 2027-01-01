@@ -115,8 +115,8 @@ UC_PAGES = [
 # ads.txt と AdSense のアカウントはそのまま
 APP_PRIVACY_REVISED = "2026年12月30日"   # アプリのプライバシーポリシーの改定日(公開する日。/app/privacy)
 DISCORD_INVITE = "https://discord.gg/hXW67pau5y"   # テスター募集(/app/test)の Discord 招待リンク。None の間はボタンを「準備中」にする
-TESTFLIGHT_URL = None      # 世界時計テスト版: iPhone・iPad(TestFlight の公開リンク)。/app/test だけに置く
-PLAY_TEST_URL = None       # 世界時計テスト版: Android(Google Play のオープン テスト)。/app/test だけに置く
+TESTFLIGHT_URL = "https://testflight.apple.com/join/t1dWPyGc"  # 世界時計テスト版: iPhone・iPad(TestFlight の公開リンク)。/app/test だけに置く
+PLAY_TEST_URL = None       # 世界時計テスト版: Android(Google Play のオープン テスト)。Android は time-j.net の APK で配る予定なので、今は None のまま
 ANDROID_GROUP_URL = None   # 新しい Android アプリの協力者が入る Google グループ。None の間は /app/test の欄と広告の枠の案内を出さない
 ADS_ENABLED = False
 
