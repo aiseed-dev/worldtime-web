@@ -68,3 +68,17 @@ rsync -a --delete public/ deb2:/srv/timej/www/
 ```
 python -c "import qrcode, qrcode.image.svg as s; qrcode.make('https://time-j.net/app/test', image_factory=s.SvgPathFillImage, box_size=10, border=2, error_correction=qrcode.constants.ERROR_CORRECT_M).save('assets/app/qr-app-test.svg')"
 ```
+
+## Android 版(APK)を出す(K25)
+
+APK はリポジトリに入れない。deb2 の `/srv/timej/download/` に置き、Caddy が `/app/download/` で返す。
+
+1. generate.py の `APK` にファイル名・版・大きさ・SHA-256 を入れて作り直し、いつもどおり push と rsync。
+2. APK を deb2 に送る(初回だけ置き場所を作る):
+
+```
+ssh deb2 'sudo install -d -m 755 /srv/timej/download'
+scp worldtime-1.2.0.apk deb2:/tmp/ && ssh deb2 'sudo install -m 644 /tmp/worldtime-1.2.0.apk /srv/timej/download/'
+```
+
+3. 初回だけ Caddy(deb2/time-j.net.caddy の `@apk`)を入れる: scp して `sudo install -m 644 ... /etc/caddy/sites/`、`sudo -u caddy caddy validate --config /etc/caddy/Caddyfile`、`sudo systemctl reload caddy`。

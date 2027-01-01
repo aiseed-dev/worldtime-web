@@ -21,6 +21,26 @@
     <img src="/assets/app/badges/google-play-badge-ja.png?v={{ asset_ver }}" alt="Google Playで手に入れよう" class="badge-gplay"></a>
 </div>
 
+{% if apk %}
+{# Android 版の APK(K25)。ファイルは deb2 の /srv/timej/download/、Caddy が /app/download/ で返す #}
+<section class="apk-download" id="download">
+<h2>Android 版をダウンロード</h2>
+<p>世界時計 {{ apk.version }}(Android 7.0 以降)</p>
+<p class="app-join"><a class="app-join-button" href="/app/download/{{ apk.file }}" download>ダウンロード</a></p>
+<dl class="apk-meta">
+  <dt>ファイル</dt><dd>{{ apk.file }}</dd>
+  <dt>大きさ</dt><dd>{{ apk.size }}</dd>
+  <dt>SHA-256</dt><dd><code>{{ apk.sha256 }}</code></dd>
+</dl>
+{% if apk_install_notes %}
+<ul>
+  <li>開いたときに確認が出たら、使っているブラウザに「この提供元のアプリを許可」を出してください。</li>
+  <li>Google Play の版が入っている端末には、上書きで入れられます。お気に入りやリマインダーは残ります。</li>
+</ul>
+{% endif %}
+</section>
+{% endif %}
+
 {# テスト版の URL は直接置かず /app/test へ(K24) #}
 {% if testflight_url or play_test_url %}
 <p class="app-test-link">{% if not play_test_url %}iPhone・iPad で、{% endif %}新しい 1.2.0 を先に試せます。<a href="/app/test">テスト版のページへ</a></p>

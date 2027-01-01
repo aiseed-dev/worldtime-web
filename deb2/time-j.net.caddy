@@ -192,6 +192,13 @@ time-j.net, www.time-j.net {
 	# the files of the app links (worldtime app), as JSON like the old site; the Apple one has no extension
 	@aasa path /.well-known/apple-app-site-association
 	header @aasa Content-Type "application/json"
+	# the Android app (APK) at /app/download/ (K25). The files live in /srv/timej/download, outside the site,
+	# so that rsync --delete of the site does not remove them. Give each version its own file name (Cloudflare caches .apk)
+	@apk path /app/download/*
+	root @apk /srv/timej/download
+	header @apk Content-Type "application/vnd.android.package-archive"
+	header @apk Cache-Control "public, max-age=86400"
+	uri @apk strip_prefix /app/download
 	# the page at the address without a slash, as the old site has it, and without a redirect
 	try_files {path} {path}/index.html
 	file_server

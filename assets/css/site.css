@@ -539,6 +539,10 @@ input#q {
   .app-qr { display: block; flex: none; margin: 0; text-align: center; font-size: .85rem; color: var(--muted); }
   .app-qr img { display: block; width: 132px; height: 132px; }
 }
+.apk-meta { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; font-size: .9rem; }
+.apk-meta dt { color: var(--muted); }
+.apk-meta dd { margin: 0; min-width: 0; }
+.apk-meta code { overflow-wrap: anywhere; }
 .app-join-button { display: inline-block; padding: .6rem 1.4rem; border-radius: 6px; background: var(--brand); color: var(--bg); font-weight: bold; text-decoration: none; }
 .app-join-button.is-pending { background: var(--line); color: var(--muted); }
 
