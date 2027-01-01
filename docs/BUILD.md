@@ -71,14 +71,17 @@ python -c "import qrcode, qrcode.image.svg as s; qrcode.make('https://time-j.net
 
 ## Android 版(APK)を出す(K25)
 
-APK はリポジトリに入れない。deb2 の `/srv/timej/download/` に置き、Caddy が `/app/download/` で返す。
+APK はリポジトリに入れない。deb2 の `/srv/timej/download/`(dev:dev 755、ファイルは 644。sudo は要らない)に置き、
+Caddy が `/app/download/` で返す(設定は tools/make_caddy.py が書く `handle_path /app/download/*`)。
 
-1. generate.py の `APK` にファイル名・版・大きさ・SHA-256 を入れて作り直し、いつもどおり push と rsync。
-2. APK を deb2 に送る(初回だけ置き場所を作る):
+順番は **APK を置く → Caddy → /app のページ**(aiai の管理者の確認、2027-01-01)。APK を置く前に、公開の住所でその APK を開かない(Cloudflare が 404 を覚えるおそれ)。
+
+1. APK を deb2 に送る(初回は置き場所も作る):
 
 ```
-ssh deb2 'sudo install -d -m 755 /srv/timej/download'
-scp worldtime-1.2.0.apk deb2:/tmp/ && ssh deb2 'sudo install -m 644 /tmp/worldtime-1.2.0.apk /srv/timej/download/'
+ssh deb2 'mkdir -p -m 755 /srv/timej/download'
+scp worldtime-1.2.0.apk deb2:/srv/timej/download/ && ssh deb2 'chmod 644 /srv/timej/download/worldtime-1.2.0.apk'
 ```
 
-3. 初回だけ Caddy(deb2/time-j.net.caddy の `@apk`)を入れる: scp して `sudo install -m 644 ... /etc/caddy/sites/`、`sudo -u caddy caddy validate --config /etc/caddy/Caddyfile`、`sudo systemctl reload caddy`。
+2. 初回だけ Caddy を入れる: `scp deb2/time-j.net.caddy deb2:/tmp/`、deb2 で `sudo install -m 644 /tmp/time-j.net.caddy /etc/caddy/sites/`、`sudo -u caddy caddy validate --config /etc/caddy/Caddyfile`、`sudo systemctl reload caddy`。
+3. generate.py の `APK` にファイル名・版・大きさ・SHA-256 を入れて作り直し、いつもどおり push と rsync。

@@ -42,7 +42,13 @@ o += [
       "\t# the files of the app links (worldtime app), as JSON like the old site; the Apple one has no extension",
       "\t@aasa path /.well-known/apple-app-site-association",
       '\theader @aasa Content-Type "application/json"',
+      "\t# the Android app (APK) at /app/download/ (K25). The files live in /srv/timej/download, outside the site,",
+      "\t# so that rsync --delete of the site does not remove them. Give each version its own file name (Cloudflare caches .apk).",
+      "\t# Only an existing file gets the APK headers; a missing one is the usual 404 page (aiai checked on deb2, 2027-01-01)",
+      "\thandle_path /app/download/* {", "\t\troot * /srv/timej/download", "\t\t@apk file",
+      '\t\theader @apk Content-Type "application/vnd.android.package-archive"',
+      '\t\theader @apk Cache-Control "public, max-age=86400"', "\t\tfile_server", "\t}",
       "\t# the page at the address without a slash, as the old site has it, and without a redirect",
       "\ttry_files {path} {path}/index.html", "\tfile_server",
-      "\thandle_errors {", "\t\trewrite * /404.html", "\t\tfile_server", "\t}", "}"]
+      f"\thandle_errors {{", f"\t\troot * {ROOT}", "\t\trewrite * /404.html", "\t\tfile_server", "\t}", "}"]
 print("\n".join(o))

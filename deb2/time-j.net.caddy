@@ -193,16 +193,20 @@ time-j.net, www.time-j.net {
 	@aasa path /.well-known/apple-app-site-association
 	header @aasa Content-Type "application/json"
 	# the Android app (APK) at /app/download/ (K25). The files live in /srv/timej/download, outside the site,
-	# so that rsync --delete of the site does not remove them. Give each version its own file name (Cloudflare caches .apk)
-	@apk path /app/download/*
-	root @apk /srv/timej/download
-	header @apk Content-Type "application/vnd.android.package-archive"
-	header @apk Cache-Control "public, max-age=86400"
-	uri @apk strip_prefix /app/download
+	# so that rsync --delete of the site does not remove them. Give each version its own file name (Cloudflare caches .apk).
+	# Only an existing file gets the APK headers; a missing one is the usual 404 page (aiai checked on deb2, 2027-01-01)
+	handle_path /app/download/* {
+		root * /srv/timej/download
+		@apk file
+		header @apk Content-Type "application/vnd.android.package-archive"
+		header @apk Cache-Control "public, max-age=86400"
+		file_server
+	}
 	# the page at the address without a slash, as the old site has it, and without a redirect
 	try_files {path} {path}/index.html
 	file_server
 	handle_errors {
+		root * /srv/timej/www
 		rewrite * /404.html
 		file_server
 	}
