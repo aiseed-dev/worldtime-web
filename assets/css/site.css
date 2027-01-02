@@ -26,6 +26,7 @@ body {
 }
 
 a { color: var(--brand); }
+main p a, main li a { overflow-wrap: anywhere; }  /* 記事の中の長い URL で横にはみ出さない */
 a:hover { text-decoration: none; }
 
 img { max-width: 100%; height: auto; }
@@ -98,25 +99,6 @@ h2 a { text-decoration: none; }
 .lead { font-size: 1.02rem; }
 h3 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; }
 
-/* ---- 現在時刻ブロック ---- */
-.localtime {
-  background: var(--brand-light);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 1rem 1.2rem;
-  margin: 1rem 0;
-}
-.localtime .clockbig {
-  font-size: clamp(1.6rem, 6vw, 2.4rem);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .02em;
-}
-.localtime .tzabbr { font-size: 1rem; font-weight: 400; margin-left: .5rem; }
-.localtime .dstflag { color: var(--accent); font-weight: 700; margin-left: .6rem; font-size: .95rem; }
-.localtime ul { margin: .6rem 0 0; padding-left: 1.2em; }
-.localtime .jst { margin: .4rem 0 0; }
-
 /* ---- 都市・国ページの現在時刻(_now.html.j2) ---- */
 .now {
   background: var(--brand-light);
@@ -161,6 +143,28 @@ th, td { border: 1px solid var(--line); padding: .3rem .55rem; }
 th { background: var(--brand-light); font-weight: 700; text-align: left; }
 table.list { width: 100%; font-size: .95rem; }
 table.list td { vertical-align: top; }
+table.list time { font-variant-numeric: tabular-nums; }
+table.list thead th { white-space: nowrap; }
+/* スマホ: 一覧の表は 1 行を 1 枚のカードにする(列が細く潰れて読めなくなるのを避ける) */
+@media (max-width: 640px) {
+  table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; }
+  table.cards { border: 0; }
+  table.cards thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  table.cards tr {
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: .55rem .85rem; margin: 0 0 .5rem;
+  }
+  table.cards td { border: 0; padding: .1rem 0 .1rem 8.2rem; position: relative; }
+  table.cards td::before {
+    content: attr(data-label); position: absolute; left: 0; top: .2rem; width: 7.6rem;
+    color: var(--muted); font-size: .85rem;
+  }
+  table.cards td:first-child { padding-left: 0; font-weight: 700; font-size: 1.05rem; margin-bottom: .2rem; }
+  table.cards td:first-child::before { content: none; }
+  table.cards td:empty { display: none; }
+}
 table.wtable th, table.wtable td { text-align: center; padding: .25rem .4rem; font-variant-numeric: tabular-nums; }
 table.wtable td.working { background: var(--working); }
 /* 横に送っても行の名前(現地時間・日本時間・UTC)が見えるように */
@@ -192,6 +196,9 @@ button {
 }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 button:hover { opacity: .9; }
+select { max-width: 100%; }
+#meetingform .m-city { width: 100%; max-width: 26rem; }
+#meetingform p { margin: .2rem 0; }
 .result { margin: .2rem 0 0; font-weight: 700; line-height: 1.7; }
 .result:empty { display: none; }
 
@@ -261,8 +268,17 @@ input#q {
   .clock-grid .city .cc { display: none; }
   .clock-grid time { font-size: 1.45rem; }
 }
-.link-cols { columns: 4 10rem; column-gap: 1.2rem; }
-.link-cols ul { margin: 0; padding-left: 1.2em; break-inside: avoid; }
+.link-cols { columns: 4 8rem; column-gap: 1.5rem; }
+.link-cols ul { margin: 0; padding-left: 1.2em; }
+.link-cols li { break-inside: avoid; }
+/* 都市一覧: 都市名と国名を 1 行に(国名は右に寄せて薄く) */
+.city-list { columns: 3 15rem; }
+.city-list ul { list-style: none; padding: 0; }
+.city-list li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: .8rem;
+  padding: .3rem 0; border-bottom: 1px solid var(--line);
+}
+.city-list li .muted { text-align: right; }
 
 /* ---- アプリ・姉妹サイトの案内 ---- */
 .promo {

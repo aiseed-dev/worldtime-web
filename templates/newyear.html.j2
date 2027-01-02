@@ -6,19 +6,19 @@
 {% for area in areas %}
 <h2>{{ area.name }}</h2>
 <div class="scroll-x">
-<table class="list">
+<table class="list cards">
   <thead>
     <tr><th>都市名</th><th>現在時刻</th><th>新年まで</th><th>初日の出</th><th>初日の出まで</th></tr>
   </thead>
   <tbody>
   {% for c in area.cities %}
     <tr class="ny-row" data-tz="{{ c.tz }}" data-lat="{{ c.lat }}" data-lng="{{ c.lng }}">
-      <td><a href="/WorldTime/Location/{{ c.id }}">{{ c.name }}</a></td>
-      <td><time data-clock data-fmt="mdhm" data-tz="{{ c.tz }}">--</time>
+      <td data-label="都市名"><a href="/WorldTime/Location/{{ c.id }}">{{ c.name }}</a></td>
+      <td data-label="現在時刻"><time data-clock data-fmt="mdhm" data-tz="{{ c.tz }}">--</time>
         <span data-abbr data-tz="{{ c.tz }}" data-std="{{ c.std }}" data-dst="{{ c.dst }}"></span></td>
-      <td class="ny-count">--</td>
-      <td class="ny-sunrise">--</td>
-      <td class="ny-suncount">--</td>
+      <td data-label="新年まで" class="ny-count">--</td>
+      <td data-label="初日の出" class="ny-sunrise">--</td>
+      <td data-label="初日の出まで" class="ny-suncount">--</td>
     </tr>
   {% endfor %}
   </tbody>

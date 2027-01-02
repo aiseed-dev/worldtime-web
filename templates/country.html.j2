@@ -16,21 +16,21 @@
 {% if multi %}
 <h2>タイムゾーン別の現在時刻</h2>
 <div class="scroll-x">
-<table class="list">
+<table class="list cards">
   <thead>
     <tr><th>区域</th><th>現在時刻</th><th>UTCとの時差</th><th>主な都市(場所)</th></tr>
   </thead>
   <tbody>
   {% for z in zones %}
     <tr>
-      <td>{{ z.heading }}</td>
-      <td>
+      <td data-label="区域">{{ z.heading }}</td>
+      <td data-label="現在時刻">
         <time data-clock data-fmt="mdhm" data-tz="{{ z.tz }}">--</time>
         <span data-abbr data-tz="{{ z.tz }}" data-std="{{ z.std }}" data-dst="{{ z.dst }}"></span>
         <span class="dstmark" data-dst-mark data-tz="{{ z.tz }}" title="サマータイム中" hidden>☀</span>
       </td>
-      <td>UTC<span data-off data-tz="{{ z.tz }}"></span></td>
-      <td>
+      <td data-label="UTCとの時差">UTC<span data-off data-tz="{{ z.tz }}"></span></td>
+      <td data-label="主な都市">
       {%- for c in z.cities -%}
         <a href="/WorldTime/Location/{{ c.id }}">{{ c.name }}</a>{% if not loop.last %}、{% endif %}
       {%- endfor -%}
