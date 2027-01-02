@@ -269,6 +269,43 @@ select { max-width: 100%; }
 .result { margin: .2rem 0 0; font-weight: 700; line-height: 1.7; }
 .result:empty { display: none; }
 
+/* ---- 日本時間との変換(_convert.html.j2、K31) ---- */
+input[type="date"], input[type="time"] {
+  font: inherit; font-variant-numeric: tabular-nums;
+  min-height: 2.75rem; padding: .35rem .7rem;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg); color: var(--ink);
+}
+input[type="date"]:hover, input[type="time"]:hover { border-color: var(--brand); }
+.conv {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .8rem;
+  margin: .6rem 0 .4rem;
+}
+.conv-side { padding: .9rem 1rem; border-radius: 12px; background: var(--brand-light); }
+.conv-side p { margin: 0; }
+.conv-label { font-weight: 700; margin-bottom: .4rem !important; }
+.conv-inputs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.conv-inputs input[type="date"] { flex: 1 1 9.5rem; }
+.conv-inputs input[type="time"] { flex: 0 1 7rem; font-weight: 700; }
+.conv-abbr { margin-top: .4rem !important; font-size: .85rem; color: var(--muted); min-height: 1.2em; }
+.conv-arrow { color: var(--brand); font-size: 1.5rem; }
+.conv-arrow .ico::before { margin: 0; width: 1.2em; height: 1.2em; }
+.conv-note { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; font-size: .88rem; color: var(--muted); margin: .4rem 0; }
+.conv-now {
+  background: none; color: var(--brand); border: 1px solid var(--brand);
+  border-radius: 999px; min-height: 2rem; padding: .1rem .9rem; font-size: .88rem;
+}
+.conv-now:hover { background: var(--brand-light); opacity: 1; }
+.conv-msg { color: var(--accent); font-size: .9rem; margin: 0; }
+.conv-msg:empty { display: none; }
+/* 狭い画面: 上下に並べ、矢印は縦向き */
+@media (max-width: 640px) {
+  .conv { grid-template-columns: 1fr; gap: .3rem; }
+  .conv-arrow { justify-self: center; transform: rotate(90deg); line-height: 1; }
+}
+.sun-date, .meeting-date { display: flex; align-items: center; gap: .6rem; margin: .5rem 0; font-weight: 700; }
+#meetingform .meeting-date { margin-bottom: .6rem; }
+
 /* ---- 検索 ---- */
 input#q {
   font: inherit;
@@ -518,6 +555,8 @@ input#q {
   }
   .site-header { background: #10222f; }
   button { background: #2a5878; border-color: #2a5878; }
+  .conv-now { background: none; border-color: var(--brand); }
+  input[type="date"], input[type="time"] { color-scheme: dark; background: #1d2228; }
   .noscript-warn { background: #3a331b; border-color: #7a6a30; color: var(--ink); }
   input#q, select { background: #1d2228; color: var(--ink); border-color: var(--line); }
   .now { background: #1b2530; }

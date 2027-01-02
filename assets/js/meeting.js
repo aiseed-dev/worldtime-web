@@ -14,13 +14,9 @@ async function init() {
   const res = await fetch("/data/meeting.json"); // [[名前, id, tz], ...]
   cities = await res.json();
 
-  const now = Temporal.Now.zonedDateTimeISO("Asia/Tokyo");
-  const opts = (el, from, to, sel) => {
-    for (let i = from; i <= to; i++) el.add(new Option(i, i, false, i === sel));
-  };
-  opts(form.querySelector(".f-year"), now.year - 1, now.year + 2, now.year);
-  opts(form.querySelector(".f-month"), 1, 12, now.month);
-  opts(form.querySelector(".f-day"), 1, 31, now.day);
+  const dateInput = document.getElementById("m-date");
+  dateInput.value = Temporal.Now.plainDateISO("Asia/Tokyo").toString();
+  dateInput.addEventListener("input", render);
 
   for (const sel of form.querySelectorAll(".m-city")) {
     sel.add(new Option("(選択してください)", ""));
@@ -35,9 +31,6 @@ async function init() {
 }
 
 function render() {
-  const y = Number(form.querySelector(".f-year").value);
-  const m = Number(form.querySelector(".f-month").value);
-  const d = Number(form.querySelector(".f-day").value);
   const picked = [...form.querySelectorAll(".m-city")]
     .map((s) => s.value).filter(Boolean);
   if (picked.length < 2) {
@@ -46,8 +39,8 @@ function render() {
   }
   let base;
   try {
-    base = Temporal.PlainDateTime.from(
-      { year: y, month: m, day: d, hour: 0, overflow: "reject" })
+    base = Temporal.PlainDate.from(document.getElementById("m-date").value)
+      .toPlainDateTime({ hour: 0 })
       .toZonedDateTime(tzOf.get(picked[0]), { disambiguation: "compatible" });
   } catch {
     out.innerHTML = "<p>日付が正しくありません。</p>";

@@ -1,0 +1,22 @@
+{# 日本時間との変換(都市・国ページ、K31)。片方の日付・時刻を変えると、もう片方がすぐ変わる(location.js) #}
+<div class="conv" id="conv">
+  <div class="conv-side">
+    <p class="conv-label" id="conv-l-label">{{ conv_name }}</p>
+    <div class="conv-inputs" role="group" aria-labelledby="conv-l-label">
+      <input type="date" id="conv-l-date" aria-label="{{ conv_name }}の日付">
+      <input type="time" id="conv-l-time" aria-label="{{ conv_name }}の時刻">
+    </div>
+    <p class="conv-abbr" id="conv-l-abbr"></p>
+  </div>
+  <div class="conv-arrow" aria-hidden="true"><span class="ico ico-swap"></span></div>
+  <div class="conv-side">
+    <p class="conv-label" id="conv-j-label">日本</p>
+    <div class="conv-inputs" role="group" aria-labelledby="conv-j-label">
+      <input type="date" id="conv-j-date" aria-label="日本の日付">
+      <input type="time" id="conv-j-time" aria-label="日本の時刻">
+    </div>
+    <p class="conv-abbr" id="conv-j-abbr"></p>
+  </div>
+</div>
+<p class="conv-note"><span>どちらかの日付や時刻を変えると、もう一方が変わります。</span><button type="button" class="conv-now" id="conv-now">今の時刻に戻す</button></p>
+<p class="conv-msg" id="conv-msg" aria-live="polite"></p>

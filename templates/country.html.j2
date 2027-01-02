@@ -55,26 +55,7 @@
 {% endif %}
 
 <h2 class="ico ico-swap">日本時間との変換{% if multi %}({{ featured.heading }}){% endif %}</h2>
-<form class="convert" id="fromltoj" action="#" onsubmit="return false">
-  <p>{{ country.name }}{% if multi %}({{ featured.heading }}){% endif %}の現地時間:</p>
-  <select class="f-year"></select>年
-  <select class="f-month"></select>月
-  <select class="f-day"></select>日
-  <select class="f-hour"></select>時
-  <select class="f-minute"></select>分
-  <button type="button" id="btn-ltoj">日本時間に変換</button>
-  <div class="result" id="ltoj"></div>
-</form>
-<form class="convert" id="fromjtol" action="#" onsubmit="return false">
-  <p>日本時間:</p>
-  <select class="f-year"></select>年
-  <select class="f-month"></select>月
-  <select class="f-day"></select>日
-  <select class="f-hour"></select>時
-  <select class="f-minute"></select>分
-  <button type="button" id="btn-jtol">現地時間に変換</button>
-  <div class="result" id="jtol"></div>
-</form>
+{% set conv_name = country.name ~ ("(" ~ featured.heading ~ ")" if multi else "") %}{% include "_convert.html.j2" %}
 
 <h2 class="ico ico-grid">時差早見表{% if multi %}({{ featured.heading }}){% endif %}</h2>
 <div id="reckoner"></div>

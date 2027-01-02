@@ -146,60 +146,51 @@ function renderReckoner(tr) {
   $("reckoner").innerHTML = html;
 }
 
-// ---- 日本時間との変換 ----
-function fillSelects(form, zdt) {
-  const opts = (el, from, to, sel) => {
-    if (!el) return;
-    el.innerHTML = "";
-    for (let i = from; i <= to; i++) {
-      el.add(new Option(i, i, false, i === sel));
-    }
-  };
-  opts(form.querySelector(".f-year"), zdt.year - 1, zdt.year + 2, zdt.year);
-  opts(form.querySelector(".f-month"), 1, 12, zdt.month);
-  opts(form.querySelector(".f-day"), 1, 31, zdt.day);
-  opts(form.querySelector(".f-hour"), 0, 23, zdt.hour);
-  const mm = form.querySelector(".f-minute");
-  if (mm) {
-    mm.innerHTML = "";
-    for (let i = 0; i < 60; i += 5) {
-      mm.add(new Option(pad2(i), i, false, i === Math.floor(zdt.minute / 5) * 5));
-    }
-  }
+// ---- 日本時間との変換(_convert.html.j2) ----
+// 片方の日付・時刻を変えると、もう片方を計算して入れる。存在しない時刻(サマータイムで飛ぶ時刻)は
+// "compatible"(後ろにずらす)で扱い、そのことを下に書く。
+const dateStr = (z) => z.toPlainDate().toString();
+const timeStr = (z) => `${pad2(z.hour)}:${pad2(z.minute)}`;
+function readSide(side) {
+  const d = $(`conv-${side}-date`).value, t = $(`conv-${side}-time`).value;
+  if (!d || !t) return null;
+  try { return Temporal.PlainDateTime.from(`${d}T${t}`); } catch { return null; }
 }
-
-function readSelects(form) {
-  const v = (c) => {
-    const el = form.querySelector(c);
-    return el ? Number(el.value) : 0;
-  };
-  return {
-    year: v(".f-year"), month: v(".f-month"), day: v(".f-day"),
-    hour: v(".f-hour"), minute: v(".f-minute"),
-  };
+function writeSide(side, zdt) {
+  $(`conv-${side}-date`).value = dateStr(zdt);
+  $(`conv-${side}-time`).value = timeStr(zdt);
 }
-
-function convert(form, out, fromTz, toTz, toLabel, toAbbr) {
-  try {
-    const pdt = Temporal.PlainDateTime.from({ ...readSelects(form), overflow: "reject" });
-    const dst = pdt.toZonedDateTime(fromTz, { disambiguation: "compatible" }).withTimeZone(toTz);
-    out.textContent = `${toLabel}: ${fmtDateJa(dst)} ${fmtHM(dst)} ${toAbbr(dst)}`;
-  } catch {
-    out.textContent = "日付が正しくありません。";
-  }
+function abbrOf(side, zdt) {
+  return side === "j" ? "JST(日本時間)" : zoneAbbr(zdt, tzn.std, tzn.dst) + (zoneMeta(TZ).isDst(zdt) ? "・サマータイム" : "");
 }
-
+function convertFrom(side) {
+  const other = side === "l" ? "j" : "l";
+  const fromTz = side === "l" ? TZ : "Asia/Tokyo";
+  const toTz = side === "l" ? "Asia/Tokyo" : TZ;
+  const pdt = readSide(side);
+  if (!pdt) return;
+  const src = pdt.toZonedDateTime(fromTz, { disambiguation: "compatible" });
+  const dst = src.withTimeZone(toTz);
+  writeSide(other, dst);
+  $(`conv-${side}-abbr`).textContent = abbrOf(side, src);
+  $(`conv-${other}-abbr`).textContent = abbrOf(other, dst);
+  const shifted = src.toPlainDateTime().toString() !== pdt.toString();
+  $("conv-msg").textContent = shifted
+    ? `${timeStr(pdt)} はサマータイムの切り替えで存在しない時刻なので、${timeStr(src)} として計算しました。`
+    : "";
+}
+function setConvNow() {
+  const now = Temporal.Now.zonedDateTimeISO(TZ).round({ smallestUnit: "minute", roundingMode: "floor" });
+  writeSide("l", now);
+  convertFrom("l");
+}
 function setupConverters() {
-  const nowL = Temporal.Now.zonedDateTimeISO(TZ);
-  const nowJ = Temporal.Now.zonedDateTimeISO("Asia/Tokyo");
-  const fl = $("fromltoj"), fj = $("fromjtol");
-  fillSelects(fl, nowL);
-  fillSelects(fj, nowJ);
-  $("btn-ltoj").addEventListener("click", () =>
-    convert(fl, $("ltoj"), TZ, "Asia/Tokyo", "日本時間", () => "JST"));
-  $("btn-jtol").addEventListener("click", () =>
-    convert(fj, $("jtol"), "Asia/Tokyo", TZ, `${place.name}の現地時間`,
-      (z) => zoneAbbr(z, tzn.std, tzn.dst)));
+  if (!$("conv")) return;
+  for (const side of ["l", "j"]) {
+    for (const k of ["date", "time"]) $(`conv-${side}-${k}`).addEventListener("input", () => convertFrom(side));
+  }
+  $("conv-now").addEventListener("click", setConvNow);
+  setConvNow();
 }
 
 // ---- 日の出・日の入り ----
@@ -225,14 +216,14 @@ function renderSun(date) {
 }
 
 function setupSun() {
-  if (!$("sunform")) return;
-  const now = Temporal.Now.zonedDateTimeISO(TZ);
-  fillSelects($("sunform"), now);
-  renderSun(now.toPlainDate());
-  $("btn-sun").addEventListener("click", () => {
+  const input = $("sun-date");
+  if (!input) return;
+  const today = Temporal.Now.zonedDateTimeISO(TZ).toPlainDate();
+  input.value = today.toString();
+  renderSun(today);
+  input.addEventListener("input", () => {
     try {
-      const v = readSelects($("sunform"));
-      renderSun(Temporal.PlainDate.from({ year: v.year, month: v.month, day: v.day, overflow: "reject" }));
+      renderSun(Temporal.PlainDate.from(input.value));
     } catch {
       $("suncontent").textContent = "日付が正しくありません。";
     }

@@ -4,12 +4,7 @@
 <noscript><p class="noscript-warn">このツールの利用には JavaScript が必要です。</p></noscript>
 
 <form class="convert" id="meetingform" action="#" onsubmit="return false">
-  <p>
-    日付:
-    <select class="f-year"></select>年
-    <select class="f-month"></select>月
-    <select class="f-day"></select>日
-  </p>
+  <p class="meeting-date"><label for="m-date">日付</label><input type="date" id="m-date"></p>
   <p>都市(最大4つ):</p>
   {% for i in range(4) %}
   <p><select class="m-city" data-slot="{{ i }}"></select></p>

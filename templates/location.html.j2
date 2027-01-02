@@ -14,37 +14,13 @@
 {% endif %}
 
 <h2 class="ico ico-swap">日本時間との変換</h2>
-<form class="convert" id="fromltoj" action="#" onsubmit="return false">
-  <p>{{ place.name }}の現地時間:</p>
-  <select class="f-year"></select>年
-  <select class="f-month"></select>月
-  <select class="f-day"></select>日
-  <select class="f-hour"></select>時
-  <select class="f-minute"></select>分
-  <button type="button" id="btn-ltoj">日本時間に変換</button>
-  <div class="result" id="ltoj"></div>
-</form>
-<form class="convert" id="fromjtol" action="#" onsubmit="return false">
-  <p>日本時間:</p>
-  <select class="f-year"></select>年
-  <select class="f-month"></select>月
-  <select class="f-day"></select>日
-  <select class="f-hour"></select>時
-  <select class="f-minute"></select>分
-  <button type="button" id="btn-jtol">現地時間に変換</button>
-  <div class="result" id="jtol"></div>
-</form>
+{% set conv_name = place.name %}{% include "_convert.html.j2" %}
 
 <h2 class="ico ico-grid">時差早見表</h2>
 <div id="reckoner"></div>
 
 <h2 class="ico ico-sunrise">日の出・日の入りの時間</h2>
-<form class="convert" id="sunform" action="#" onsubmit="return false">
-  <select class="f-year"></select>年
-  <select class="f-month"></select>月
-  <select class="f-day"></select>日
-  <button type="button" id="btn-sun">計算</button>
-</form>
+<p class="sun-date"><label for="sun-date">日付</label><input type="date" id="sun-date"></p>
 <p class="result" id="suncontent"></p>
 
 {% if place.icao %}
