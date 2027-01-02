@@ -373,6 +373,30 @@ input#q {
 .ad-multiplex { margin-top: 1rem; }
 @media (max-width: 1000px) { .ad-wide-only { display: none !important; } }
 
+/* ---- 横の列(宣伝、K28) ---- */
+/* 狭い画面: 本文の下に本文と同じ幅で並べる */
+.side { max-width: var(--maxw); margin: 0 auto; padding: 0 1rem 1rem; }
+.side .promo { margin: 1rem 0; }
+.side .house-ad { background: var(--brand-light); border-color: var(--brand); }
+.side .house-ad .promo-title { font-size: 1.1rem; color: var(--brand); }
+.side .house-ad .promo-links a { background: var(--brand); color: var(--bg); font-weight: 700; }
+/* 右に余白がある画面: 本文の右に列を置き、スクロールしても見えるように */
+@media (min-width: 1240px) {
+  body.has-side { --sidew: 290px; --layoutw: calc(var(--maxw) + var(--sidew) + 1.5rem); }
+  body.has-side .site-header .inner, body.has-side .breadcrumb, body.has-side .site-footer .inner { max-width: var(--layoutw); }
+  body.has-side .layout {
+    display: grid; grid-template-columns: minmax(0, var(--maxw)) var(--sidew);
+    column-gap: 1.5rem; max-width: var(--layoutw); margin: 0 auto;
+  }
+  body.has-side main { margin: 0; max-width: none; }
+  body.has-side .side {
+    margin: 0; padding: 1.6rem 1rem 1rem 0;
+    position: sticky; top: 0; align-self: start;
+    max-height: 100vh; overflow-y: auto;
+  }
+  .side .promo:first-child { margin-top: 0; }
+}
+
 /* ---- フッター ---- */
 .site-footer {
   border-top: 1px solid var(--line);

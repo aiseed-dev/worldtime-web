@@ -29,7 +29,9 @@ gtag('js', new Date());
 gtag('config', 'G-NDMMVEGBQ4');
 </script>
 </head>
-<body>
+{# 広告を休止している間(ads_enabled が偽)は、宣伝を本文の横の列(.side)に出す。広い画面では右、狭い画面では本文の下(K28) #}
+{% set side = ad_kind and not ads_enabled %}
+<body{% if side %} class="has-side"{% endif %}>
 <header class="site-header">
   <div class="inner">
     <p class="site-title"><a href="/">世界時計</a><span class="sub">Time-j.net</span></p>
@@ -52,14 +54,22 @@ gtag('config', 'G-NDMMVEGBQ4');
   </ol>
 </nav>
 {% endif %}
+<div class="layout">
 <main>
 {% if header %}<h1>{{ header }}</h1>{% endif %}
 {% block content %}{% endblock %}
-{% if ad_kind %}
+{% if ad_kind and ads_enabled %}
 {% include "_promo.html.j2" %}
-{% if ads_enabled %}{% include "_ads.html.j2" %}{% else %}{% include "_house_ad.html.j2" %}{% endif %}
+{% include "_ads.html.j2" %}
 {% endif %}
 </main>
+{% if side %}
+<div class="side">
+{% include "_house_ad.html.j2" %}
+{% include "_promo.html.j2" %}
+</div>
+{% endif %}
+</div>
 <footer class="site-footer">
   <div class="inner">
     <a href="/About">このサイトについて</a>
