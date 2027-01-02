@@ -444,7 +444,8 @@ def main():
             multi=len(zones) > 1,
             place_json=json.dumps({
                 "tz": featured["tz"], "name": c["name"],
-                "lat": None, "lng": None, "tzn": tzn0,
+                # 緯度経度は代表の場所(アナログ時計の昼・夜の色だけに使う。国ページに日の出の欄は無い)
+                "lat": zone_rows[0].get("lat"), "lng": zone_rows[0].get("lng"), "tzn": tzn0,
             }, ensure_ascii=False, separators=(",", ":")),
         )
         country_urls[a2] = f"/WorldTime/Country/{a2}"

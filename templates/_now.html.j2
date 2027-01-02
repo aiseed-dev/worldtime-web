@@ -1,11 +1,22 @@
 {# 都市・国ページの先頭の「現在時刻」。id は location.js が書き込む先(変えるときは JS も)。
-   いちばん知りたいこと(今の時刻と日本との時差)を大きく、細かい情報は下にまとめる #}
+   いちばん知りたいこと(今の時刻と日本との時差)を大きく、細かい情報は下にまとめる。
+   アナログ時計は SVG(針は location.js が毎秒回す)。都市ページでは日の出前・日の入り後に文字盤を夜の色にする #}
 <section class="now" aria-label="{{ now_where }}の現在時刻">
-  <p class="now-where">{{ now_where }}の現在時刻{% if now_note %}<span class="now-note">{{ now_note }}</span>{% endif %}</p>
+  <p class="now-where ico ico-clock">{{ now_where }}の現在時刻{% if now_note %}<span class="now-note">{{ now_note }}</span>{% endif %}</p>
   <p class="now-clock"><span class="now-time" id="currentTime">--:--:--</span><span class="now-abbr" id="tzname"></span></p>
-  <p class="now-date" id="currentDate"></p>
-  <p class="now-diff"><span id="zdiffHead">--</span><span class="now-dst" id="isdst" hidden></span></p>
-  <p class="now-jst">日本 <span id="currentTimej">--</span></p>
+  <div class="now-info">
+    <p class="now-date" id="currentDate"></p>
+    <p class="now-diff"><span id="zdiffHead">--</span><span class="now-dst" id="isdst" hidden></span></p>
+    <p class="now-jst">日本 <span id="currentTimej">--</span></p>
+  </div>
+  <svg class="analog" id="analog" viewBox="0 0 100 100" aria-hidden="true" hidden>
+    <circle class="a-face" cx="50" cy="50" r="47"/>
+    {% for i in range(60) %}{% if i % 5 == 0 %}<line class="a-tick a-tick-h" x1="50" y1="6.5" x2="50" y2="{{ 14 if i % 15 == 0 else 12 }}" transform="rotate({{ i * 6 }} 50 50)"/>{% else %}<line class="a-tick" x1="50" y1="6.5" x2="50" y2="9" transform="rotate({{ i * 6 }} 50 50)"/>{% endif %}{% endfor %}
+    <line class="a-hour" x1="50" y1="55" x2="50" y2="27"/>
+    <line class="a-min" x1="50" y1="57" x2="50" y2="15"/>
+    <line class="a-sec" x1="50" y1="60" x2="50" y2="12"/>
+    <circle class="a-pin" cx="50" cy="50" r="2.6"/>
+  </svg>
   <dl class="now-facts">
     <div><dt>タイムゾーン</dt><dd id="zname">{{ now_zone_label or "--" }}</dd></div>
     <div><dt>日本時間との時差</dt><dd id="zjst">--</dd></div>

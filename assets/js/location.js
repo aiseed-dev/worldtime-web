@@ -13,9 +13,36 @@ const TZ = place.tz;
 const tzn = place.tzn;
 const $ = (id) => document.getElementById(id);
 
+// ---- アナログ時計(_now.html.j2 の SVG) ----
+const analog = $("analog");
+const hands = analog && {
+  h: analog.querySelector(".a-hour"), m: analog.querySelector(".a-min"), s: analog.querySelector(".a-sec"),
+};
+function drawAnalog(zdt) {
+  if (!analog) return;
+  const s = zdt.second, m = zdt.minute + s / 60, h = (zdt.hour % 12) + m / 60;
+  hands.h.setAttribute("transform", `rotate(${h * 30} 50 50)`);
+  hands.m.setAttribute("transform", `rotate(${m * 6} 50 50)`);
+  hands.s.setAttribute("transform", `rotate(${s * 6} 50 50)`);
+  analog.removeAttribute("hidden");  // SVG 要素には .hidden が無いので属性で外す
+}
+// 日の出前・日の入り後は文字盤を夜の色に(緯度経度のある都市ページだけ)
+function markNight() {
+  if (!analog || place.lat == null || place.lng == null) return;
+  const now = Temporal.Now.zonedDateTimeISO(TZ);
+  const r = sunTimes(now.toPlainDate(), place.lat, place.lng, TZ);
+  let night;
+  if (r.polar) night = r.polar === "night";
+  else if (r.rise && r.set) {
+    night = Temporal.ZonedDateTime.compare(now, r.rise) < 0 || Temporal.ZonedDateTime.compare(now, r.set) >= 0;
+  } else return;
+  analog.classList.toggle("is-night", night);
+}
+
 // ---- 現在時刻(毎秒) ----
 function tick() {
   const zdt = Temporal.Now.zonedDateTimeISO(TZ);
+  drawAnalog(zdt);
   $("currentTime").textContent = fmtHMS(zdt);
   $("currentDate").textContent = fmtDateJa(zdt);
   $("tzname").textContent = zoneAbbr(zdt, tzn.std, tzn.dst);
@@ -219,6 +246,8 @@ renderReckoner(tr);
 setupConverters();
 setupSun();
 everySecond(tick);
+markNight();
+setInterval(markNight, 60_000);
 // オフセットが変わった時(サマータイム切替)に静的部分を作り直す
 let lastOffset = Temporal.Now.zonedDateTimeISO(TZ).offsetNanoseconds;
 setInterval(() => {

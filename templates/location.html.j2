@@ -5,15 +5,15 @@
 {% set now_where = place.name %}{% set now_zone_label = tz_static_label %}
 {% include "_now.html.j2" %}
 
-<h2>サマータイム情報</h2>
+<h2 class="ico ico-sun">サマータイム情報</h2>
 <p id="dstinfo">--</p>
 
 {% if place.note %}
-<h2>備考</h2>
+<h2 class="ico ico-info">備考</h2>
 <div>{{ place.note|safe }}</div>
 {% endif %}
 
-<h2>日本時間との変換</h2>
+<h2 class="ico ico-swap">日本時間との変換</h2>
 <form class="convert" id="fromltoj" action="#" onsubmit="return false">
   <p>{{ place.name }}の現地時間:</p>
   <select class="f-year"></select>年
@@ -35,10 +35,10 @@
   <div class="result" id="jtol"></div>
 </form>
 
-<h2>時差早見表</h2>
+<h2 class="ico ico-grid">時差早見表</h2>
 <div id="reckoner"></div>
 
-<h2>日の出・日の入りの時間</h2>
+<h2 class="ico ico-sunrise">日の出・日の入りの時間</h2>
 <form class="convert" id="sunform" action="#" onsubmit="return false">
   <select class="f-year"></select>年
   <select class="f-month"></select>月
@@ -49,19 +49,19 @@
 
 {% if place.icao %}
 <section id="wx-current" data-icao="{{ place.icao }}" hidden>
-<h2>現在の天気</h2>
+<h2 class="ico ico-cloud">現在の天気</h2>
 <div class="wx-body"></div>
 </section>
 {% endif %}
 {% if place.forecast %}
 <section id="wx-forecast" data-place="{{ place.id }}" hidden>
-<h2>天気予報</h2>
+<h2 class="ico ico-calendar">天気予報</h2>
 <div class="wx-body"></div>
 </section>
 {% endif %}
 
 {% if climate and climate.series %}
-<h2>気候(平均気温、平均降水量)</h2>
+<h2 class="ico ico-chart">気候(平均気温、平均降水量)</h2>
 <div class="scroll-x">
 <table class="wtable climate">
   <thead>
@@ -80,11 +80,11 @@
 {% endif %}
 {% endif %}
 
-<h2>位置</h2>
+<h2 class="ico ico-pin">位置</h2>
 <p>{{ place.name }} — 緯度: {{ "%.2f"|format(place.lat) }} / 経度: {{ "%.2f"|format(place.lng) }}</p>
 
 {% if place.wikipedia %}
-<h2>関連リンク</h2>
+<h2 class="ico ico-link">関連リンク</h2>
 <p><a href="https://ja.wikipedia.org/wiki/{{ place.wikipedia }}" target="_blank" rel="noopener">ウィキペディア({{ place.name }})</a></p>
 {% endif %}
 

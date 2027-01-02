@@ -5,16 +5,16 @@
 {% set now_where = country.name %}{% set now_note = featured.heading if multi else "" %}
 {% include "_now.html.j2" %}
 
-<h2>サマータイム情報</h2>
+<h2 class="ico ico-sun">サマータイム情報</h2>
 <p id="dstinfo">--</p>
 
 {% if country.tz_desc %}
-<h2>タイムゾーンの説明</h2>
+<h2 class="ico ico-info">タイムゾーンの説明</h2>
 <div>{{ country.tz_desc|safe }}</div>
 {% endif %}
 
 {% if multi %}
-<h2>タイムゾーン別の現在時刻</h2>
+<h2 class="ico ico-clock">タイムゾーン別の現在時刻</h2>
 <div class="scroll-x">
 <table class="list cards">
   <thead>
@@ -27,7 +27,7 @@
       <td data-label="現在時刻">
         <time data-clock data-fmt="mdhm" data-tz="{{ z.tz }}">--</time>
         <span data-abbr data-tz="{{ z.tz }}" data-std="{{ z.std }}" data-dst="{{ z.dst }}"></span>
-        <span class="dstmark" data-dst-mark data-tz="{{ z.tz }}" title="サマータイム中" hidden>☀</span>
+        <span class="dstmark ico ico-sun" role="img" aria-label="サマータイム中" data-dst-mark data-tz="{{ z.tz }}" title="サマータイム中" hidden></span>
       </td>
       <td data-label="UTCとの時差">UTC<span data-off data-tz="{{ z.tz }}"></span></td>
       <td data-label="主な都市">
@@ -41,7 +41,7 @@
 </table>
 </div>
 {% else %}
-<h2>主な都市(場所)</h2>
+<h2 class="ico ico-pin">主な都市(場所)</h2>
 <p>
 {%- for c in zones[0].cities -%}
   <a href="/WorldTime/Location/{{ c.id }}">{{ c.name }}</a>{% if not loop.last %}、{% endif %}
@@ -50,11 +50,11 @@
 {% endif %}
 
 {% if country.tz_tz_note %}
-<h2>タイムゾーン情報</h2>
+<h2 class="ico ico-info">タイムゾーン情報</h2>
 <div>{{ country.tz_tz_note|safe }}</div>
 {% endif %}
 
-<h2>日本時間との変換{% if multi %}({{ featured.heading }}){% endif %}</h2>
+<h2 class="ico ico-swap">日本時間との変換{% if multi %}({{ featured.heading }}){% endif %}</h2>
 <form class="convert" id="fromltoj" action="#" onsubmit="return false">
   <p>{{ country.name }}{% if multi %}({{ featured.heading }}){% endif %}の現地時間:</p>
   <select class="f-year"></select>年
@@ -76,16 +76,16 @@
   <div class="result" id="jtol"></div>
 </form>
 
-<h2>時差早見表{% if multi %}({{ featured.heading }}){% endif %}</h2>
+<h2 class="ico ico-grid">時差早見表{% if multi %}({{ featured.heading }}){% endif %}</h2>
 <div id="reckoner"></div>
 
 {% if country.tz_note %}
-<h2>備考</h2>
+<h2 class="ico ico-info">備考</h2>
 <div>{{ country.tz_note|safe }}</div>
 {% endif %}
 
 {% if country.wikipedia %}
-<h2>関連リンク</h2>
+<h2 class="ico ico-link">関連リンク</h2>
 <p><a href="https://ja.wikipedia.org/wiki/{{ country.wikipedia_link }}" target="_blank" rel="noopener">ウィキペディア({{ country.name }})</a></p>
 {% endif %}
 
