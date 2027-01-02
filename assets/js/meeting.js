@@ -5,7 +5,7 @@
 // ・都市の並びは localStorage に保存、?c=id,id&d=YYYY-MM-DD で同じ表を開ける
 // ・時刻の決まりはサイトの tzdata の表(timej.js、K34)
 import {
-  ready, pad2, wday, offsetString, zoneAbbr, markSeason, nowIn, inZone, localToZoned,
+  ready, pad2, wday, offsetString, zoneAbbr, markSeason, nowIn, nowInstant, inZone, localToZoned,
 } from "/assets/js/timej.js";
 
 await ready;
@@ -71,7 +71,7 @@ function render(scroll = true) {
   const cols = [...Array(24).keys()].map((h) => start.add({ hours: h }));
   const zs = list.map((id) => cols.map((i) => inZone(i, cities.get(id).tz)));
   const allWork = cols.map((_, h) => zs.every((row) => row[h].hour >= 9 && row[h].hour < 18));
-  const now = Temporal.Now.instant();
+  const now = nowInstant();
   const nowCol = cols.findIndex((i) => Temporal.Instant.compare(now, i) >= 0
     && Temporal.Instant.compare(now, i.add({ hours: 1 })) < 0);
   if (sel == null) sel = nowCol >= 0 ? nowCol : Math.max(0, allWork.indexOf(true));

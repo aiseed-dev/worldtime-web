@@ -5,7 +5,7 @@
 //   略称と時差は、サマータイムのある所だけ夏(is-summer)は暖色、冬(is-winter)は寒色
 import {
   ready, fmtHMS, fmtHM, fmtMD, fmtDateJa,
-  offsetString, zoneAbbr, everySecond, markSeason, inZone,
+  offsetString, zoneAbbr, everySecond, markSeason, inZone, nowInstant,
 } from "/assets/js/timej.js";
 
 await ready;
@@ -24,7 +24,7 @@ function zdtOf(now, tz, cache) {
 }
 
 function render() {
-  const now = Temporal.Now.instant();
+  const now = nowInstant();
   const cache = new Map();
   for (const el of clocks) {
     const zdt = zdtOf(now, el.dataset.tz, cache);

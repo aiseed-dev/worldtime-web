@@ -53,7 +53,8 @@
 <div>{{ country.tz_tz_note|safe }}</div>
 {% endif %}
 
-<h2 class="ico ico-swap">日本時間との変換{% if multi %}({{ featured.heading }}){% endif %}</h2>
+{% set conv_jst = featured.tz == "Asia/Tokyo" %}
+<h2 class="ico ico-swap">{{ "世界の時刻との変換" if conv_jst else "日本時間との変換" }}{% if multi %}({{ featured.heading }}){% endif %}</h2>
 {% set conv_name = country.name ~ ("(" ~ featured.heading ~ ")" if multi else "") %}{% include "_convert.html.j2" %}
 
 <h2 class="ico ico-grid">時差早見表{% if multi %}({{ featured.heading }}){% endif %}</h2>

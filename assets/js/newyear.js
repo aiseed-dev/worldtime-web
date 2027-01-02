@@ -1,5 +1,5 @@
 // カウントダウン ニューイヤー: 各都市の新年・初日の出までの残り時間
-import { ready, pad2, fmtHM, everySecond, nowIn, localToZoned } from "/assets/js/timej.js";
+import { ready, pad2, fmtHM, everySecond, nowIn, nowMs, localToZoned } from "/assets/js/timej.js";
 import { sunTimes } from "/assets/js/sun.js";
 
 await ready;
@@ -46,7 +46,7 @@ function span(ms) {
 }
 
 everySecond(() => {
-  const now = Date.now();
+  const now = nowMs();
   for (const r of rows) {
     r.countEl.textContent = span(r.nyEpoch - now);
     if (r.srEpoch != null) r.sunEl.textContent = span(r.srEpoch - now);

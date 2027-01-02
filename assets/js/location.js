@@ -3,8 +3,9 @@
 import {
   ready, pad2, wday, fmtHMS, fmtDateJa, fmtMDJa, fmtHM,
   offsetString, spanJa, zoneMeta, zoneAbbr, nextTransition, jstDiffNs, everySecond, markSeason,
-  nowIn, inZone, localToZoned,
+  nowIn, nowMs, inZone, localToZoned,
 } from "/assets/js/timej.js";
+import { checkClock } from "/assets/js/clockcheck.js";
 import { sunTimes } from "/assets/js/sun.js";
 
 await ready;
@@ -47,7 +48,7 @@ function renderNowSun() {
   if (r.polar) el.textContent = r.polar === "day" ? "今日は白夜です" : "今日は極夜です";
   else if (r.rise && r.set) {
     const len = r.rise.until(r.set);
-    el.textContent = `日の出 ${fmtHM(r.rise)} 日の入り ${fmtHM(r.set)}(昼 ${len.hours}時間${len.minutes}分)`;
+    el.innerHTML = `<span class="nw">日の出 ${fmtHM(r.rise)}</span> <span class="nw">日の入り ${fmtHM(r.set)}</span> <span class="nw">昼の長さ ${len.hours}時間${len.minutes}分</span>`;
   } else return;
   el.hidden = false;
 }
@@ -162,7 +163,7 @@ function renderReckoner(tr) {
   let html = reckonerTable(zdt.offsetNanoseconds, "");
   if (tr && tr.offsetNanoseconds !== zdt.offsetNanoseconds) {
     // 300日以内に切替がある場合は切替後の表も表示(旧サイト同等)
-    const untilMs = tr.toInstant().epochMilliseconds - Date.now();
+    const untilMs = tr.toInstant().epochMilliseconds - nowMs();
     if (untilMs < 300 * 86400_000) {
       html += reckonerTable(
         tr.offsetNanoseconds,
@@ -187,13 +188,24 @@ function writeSide(side, zdt) {
   $(`conv-${side}-date`).value = dateStr(zdt);
   $(`conv-${side}-time`).value = timeStr(zdt);
 }
+// 右側の相手。ふつうは日本時間、日本の場所では選んだもの(UTC や主な都市)
+const otherSel = $("conv-other");
+function otherZone() {
+  if (!otherSel) return { tz: "Asia/Tokyo" };
+  const o = otherSel.selectedOptions[0];
+  return { tz: o.value, std: o.dataset.std, dst: o.dataset.dst };
+}
 function abbrOf(side, zdt) {
-  return side === "j" ? "JST(日本時間)" : zoneAbbr(zdt, tzn.std, tzn.dst) + (zoneMeta(TZ).isDst(zdt) ? "・サマータイム" : "");
+  if (side === "l") return zoneAbbr(zdt, tzn.std, tzn.dst) + (zoneMeta(TZ).isDst(zdt) ? "・サマータイム" : "");
+  const o = otherZone();
+  if (o.tz === "Asia/Tokyo") return "JST(日本時間)";
+  if (o.tz === "UTC") return "UTC(協定世界時)";
+  return zoneAbbr(zdt, o.std, o.dst) + (zoneMeta(o.tz).isDst(zdt) ? "・サマータイム" : "");
 }
 function convertFrom(side) {
   const other = side === "l" ? "j" : "l";
-  const fromTz = side === "l" ? TZ : "Asia/Tokyo";
-  const toTz = side === "l" ? "Asia/Tokyo" : TZ;
+  const fromTz = side === "l" ? TZ : otherZone().tz;
+  const toTz = side === "l" ? otherZone().tz : TZ;
   const pdt = readSide(side);
   if (!pdt) return;
   const src = localToZoned(pdt, fromTz);
@@ -219,6 +231,7 @@ function setupConverters() {
     for (const k of ["date", "time"]) $(`conv-${side}-${k}`).addEventListener("input", () => convertFrom(side));
   }
   $("conv-now").addEventListener("click", setConvNow);
+  otherSel?.addEventListener("change", () => convertFrom("l"));
   setConvNow();
 }
 
@@ -287,7 +300,9 @@ setupSun();
 everySecond(tick);
 markNight();
 renderNowSun();
+if (TZ === "Asia/Tokyo" && $("currentTimej")) $("currentTimej").parentElement.hidden = true; // 日本の場所では「日本 …」は同じなので出さない
 setupFull();
+checkClock($("clockCheck"));
 setInterval(() => { markNight(); renderNowSun(); }, 60_000);
 // オフセットが変わった時(サマータイム切替)に静的部分を作り直す
 let lastOffset = nowIn(TZ).offsetNanoseconds;

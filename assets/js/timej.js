@@ -77,7 +77,22 @@ export function inZone(x, tz) {
   TZ_OF.set(z, tz);
   return z;
 }
-export const nowIn = (tz) => inZone(Temporal.Now.instant(), tz);
+// 端末の時計のずれ(ミリ秒、正しい時刻 − 端末の時刻)。clockcheck.js が測って入れる。
+// 測ったことがあれば(このタブで 30 分以内)それを使い、表示する時刻を正しい時刻に直す
+const OFFSET_KEY = "tj.clock";
+let OFFSET = 0;
+try {
+  const o = JSON.parse(sessionStorage.getItem(OFFSET_KEY) || "null");
+  if (o && Date.now() - o.at < 30 * 60_000) OFFSET = o.off;
+} catch { /* 使わない */ }
+export function setClockOffset(ms) {
+  OFFSET = ms;
+  try { sessionStorage.setItem(OFFSET_KEY, JSON.stringify({ off: ms, at: Date.now() })); } catch { /* 保存できなくてもよい */ }
+}
+export const clockOffsetMs = () => OFFSET;
+export const nowMs = () => Date.now() + OFFSET;
+export const nowInstant = () => Temporal.Instant.fromEpochMilliseconds(Math.round(nowMs()));
+export const nowIn = (tz) => inZone(nowInstant(), tz);
 
 // tz の壁時計の PlainDateTime を ZonedDateTime に。存在しない時刻(サマータイムで飛ぶ時刻)は後ろにずらし、
 // 2 回ある時刻は早い方(Temporal の disambiguation: "compatible" と同じ)
@@ -198,7 +213,7 @@ export function jstDiffNs(zdt) {
 export function everySecond(cb) {
   const loop = () => {
     cb();
-    setTimeout(loop, 1000 - (Date.now() % 1000) + 10);
+    setTimeout(loop, 1000 - (((nowMs() % 1000) + 1000) % 1000) + 10);
   };
   loop();
 }

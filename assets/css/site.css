@@ -151,16 +151,17 @@ h3 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; }
 /* 並び: スマホは 大きな時刻 → (日付・時差・日本の時刻 | アナログ時計)、広い画面はアナログ時計を右に */
 .now {
   display: grid; grid-template-columns: 1fr auto; column-gap: 1rem;
-  grid-template-areas: "where where" "clock clock" "info analog" "facts facts" "desc desc";
+  grid-template-areas: "where where" "clock clock" "info analog" "extra extra" "facts facts" "desc desc";
 }
 .now-where { grid-area: where; }
 .now-clock { grid-area: clock; }
 .now-info { grid-area: info; align-self: center; }
 .now-facts { grid-area: facts; }
+.now-extra { grid-area: extra; margin-top: .5rem; }
 .now-desc { grid-area: desc; }
 .analog { grid-area: analog; width: 104px; height: 104px; align-self: center; margin-top: .4rem; }
 @media (min-width: 640px) {
-  .now { grid-template-areas: "where analog" "clock analog" "info analog" "facts facts" "desc desc"; }
+  .now { grid-template-areas: "where analog" "clock analog" "info analog" "extra analog" "facts facts" "desc desc"; }
   .analog { width: 168px; height: 168px; margin: 0 .5rem 0 0; }
 }
 .analog[hidden] { display: none; }
@@ -600,6 +601,7 @@ dd.is-summer, dd.is-winter, p.is-summer, p.is-winter { display: inline-block; }
 .wc-where { color: var(--muted); font-size: .9rem; display: flex; align-items: center; gap: .35rem; }
 .wc-time { font-size: clamp(2.8rem, 11vw, 4.6rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: .01em; color: var(--ink); }
 .wc-date { font-size: 1.1rem; font-weight: 600; }
+.wc-sun { color: var(--muted); font-size: .9rem; }
 .wc-zone { color: var(--muted); font-size: .9rem; display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: center; }
 .wc-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; align-items: center; }
 .wc-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
@@ -718,3 +720,22 @@ dd.is-summer, dd.is-winter, p.is-summer, p.is-winter { display: inline-block; }
   .mt-sub { font-size: .68rem; }
   .mt-table td, .mt-table thead th[data-col] button { min-width: 2.2rem; }
 }
+/* この端末の時計が合っているか(K38) */
+.clock-check { font-size: .84rem; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; margin: .3rem 0 0; color: var(--muted); }
+.clock-check[hidden] { display: none; }
+.clock-check .cc-note { display: block; width: 100%; font-weight: 400; font-size: .8rem; }
+.clock-check .cc-main::before { content: ""; display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: var(--muted); margin-right: .4em; vertical-align: .05em; }
+.clock-check.is-ok { color: #1e7a3c; }
+.clock-check.is-ok span::before { background: #1e7a3c; }
+.clock-check.is-warn { color: #a35a00; font-weight: 600; }
+.clock-check.is-warn span::before { background: #e08a00; }
+.clock-check.is-bad { color: #c0392b; font-weight: 700; }
+.clock-check.is-bad span::before { background: #c0392b; }
+.clock-again { font: inherit; font-size: .78rem; font-weight: 400; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: .05rem .6rem; cursor: pointer; }
+@media (prefers-color-scheme: dark) {
+  .clock-check.is-ok { color: #6fd08c; } .clock-check.is-ok span::before { background: #6fd08c; }
+  .clock-check.is-warn { color: #f0b35a; }
+  .clock-check.is-bad { color: #ff7b6e; }
+}
+.nw { white-space: nowrap; }
+.now-sun:not([hidden]), .wc-sun { display: flex; flex-wrap: wrap; column-gap: .8em; }

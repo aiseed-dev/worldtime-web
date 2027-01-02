@@ -10,10 +10,12 @@
 
 <section class="wc" id="wc" aria-label="世界時計">
 <div class="wc-here">
-  <p class="wc-where"><span class="ico ico-clock" aria-hidden="true"></span><span id="wc-here-name">現在地</span>の現在時刻</p>
+  <p class="wc-where"><span class="ico ico-clock" aria-hidden="true"></span><span><span id="wc-here-name">現在地</span>の現在時刻</span></p>
   <p class="wc-time"><span id="wc-here-time">--:--:--</span></p>
   <p class="wc-date" id="wc-here-date"></p>
-  <p class="wc-zone"><span id="wc-here-abbr"></span> <span id="wc-here-utc"></span> <span id="wc-here-sun"></span></p>
+  <p class="wc-zone"><span id="wc-here-abbr"></span> <span id="wc-here-utc"></span></p>
+  <p class="wc-sun" id="wc-here-sun"></p>
+  <p class="clock-check" id="wc-check" aria-live="polite" hidden></p>
   <div class="wc-tools">
     <div class="wc-seg" role="group" aria-label="時刻の表示形式">
       <button type="button" data-hours="24" aria-pressed="true">24時間</button><button type="button" data-hours="12" aria-pressed="false">12時間</button>

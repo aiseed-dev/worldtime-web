@@ -1,4 +1,5 @@
-{# 日本時間との変換(都市・国ページ、K31)。片方の日付・時刻を変えると、もう片方がすぐ変わる(location.js) #}
+{# 日本時間との変換(都市・国ページ、K31)。片方の日付・時刻を変えると、もう片方がすぐ変わる(location.js)
+   日本時間の場所(conv_jst)では、右側を UTC や世界の主な都市から選べるようにする(K38) #}
 <div class="conv" id="conv">
   <div class="conv-side">
     <p class="conv-label" id="conv-l-label">{{ conv_name }}</p>
@@ -10,10 +11,20 @@
   </div>
   <div class="conv-arrow" aria-hidden="true"><span class="ico ico-swap"></span></div>
   <div class="conv-side">
+{% if conv_jst %}
+    <p class="conv-label"><select id="conv-other" aria-label="変換する相手">
+      <option value="UTC" data-std="UTC" data-dst="">UTC(協定世界時)</option>
+      {% for c in conv_others %}<option value="{{ c.tz }}" data-std="{{ c.std }}" data-dst="{{ c.dst }}">{{ c.name }}</option>
+      {% endfor %}</select></p>
+    <div class="conv-inputs" role="group" aria-label="相手の日付と時刻">
+      <input type="date" id="conv-j-date" aria-label="相手の日付">
+      <input type="time" id="conv-j-time" aria-label="相手の時刻">
+{% else %}
     <p class="conv-label" id="conv-j-label">日本</p>
     <div class="conv-inputs" role="group" aria-labelledby="conv-j-label">
       <input type="date" id="conv-j-date" aria-label="日本の日付">
       <input type="time" id="conv-j-time" aria-label="日本の時刻">
+{% endif %}
     </div>
     <p class="conv-abbr" id="conv-j-abbr"></p>
   </div>

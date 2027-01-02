@@ -369,6 +369,7 @@ def main():
         return {"id": loc["id"], "name": loc["name"], "tz": loc["tz"],
                 "std": tzn.get("std", ""), "dst": tzn.get("dst", "")}
     side_cities = [side_city(i) for i in SIDE_CITY_IDS]
+    conv_others = [side_city(i) for i in FEATURED_IDS if i != "Asia/Tokyo"]  # 日本の場所の変換の相手
 
     def render(template, path, **ctx):
         ctx.setdefault("asset_ver", ASSET_VER)
@@ -380,6 +381,7 @@ def main():
         ctx.setdefault("play_test_url", PLAY_TEST_URL)
         ctx.setdefault("android_group_url", ANDROID_GROUP_URL)
         ctx.setdefault("side_cities", side_cities)
+        ctx.setdefault("conv_others", conv_others)
         ctx.setdefault("apk", APK)
         ctx.setdefault("apk_install_notes", APK_INSTALL_NOTES)
         url = "https://www.time-j.net/" + path.removesuffix("index.html").rstrip("/")

@@ -13,7 +13,8 @@
 <div>{{ place.note|safe }}</div>
 {% endif %}
 
-<h2 class="ico ico-swap">日本時間との変換</h2>
+{% set conv_jst = place.tz == "Asia/Tokyo" %}
+<h2 class="ico ico-swap">{{ "世界の時刻との変換" if conv_jst else "日本時間との変換" }}</h2>
 {% set conv_name = place.name %}{% include "_convert.html.j2" %}
 
 <h2 class="ico ico-grid">時差早見表</h2>

@@ -5,9 +5,10 @@
 // ・昼・夜はその都市の日の出・日の入りで決める(6〜18時の決め打ちではない)
 // ・時刻の決まりはサイトの tzdata の表(timej.js、K34)
 import {
-  ready, pad2, wday, offsetString, spanJa, zoneAbbr, markSeason, nowIn, inZone, everySecond,
+  ready, pad2, wday, offsetString, spanJa, zoneAbbr, markSeason, nowIn, nowInstant, inZone, everySecond,
 } from "/assets/js/timej.js";
 import { sunTimes } from "/assets/js/sun.js";
+import { checkClock } from "/assets/js/clockcheck.js";
 
 await ready;
 
@@ -98,7 +99,7 @@ function renderHereSun() {
   if (r.polar) { el.textContent = r.polar === "day" ? "白夜" : "極夜"; return; }
   if (!r.rise || !r.set) { el.textContent = ""; return; }
   const len = r.rise.until(r.set);
-  el.textContent = `日の出 ${pad2(r.rise.hour)}:${pad2(r.rise.minute)} 日の入り ${pad2(r.set.hour)}:${pad2(r.set.minute)}(昼 ${len.hours}時間${len.minutes}分)`;
+  el.innerHTML = `<span class="nw">日の出 ${pad2(r.rise.hour)}:${pad2(r.rise.minute)}</span> <span class="nw">日の入り ${pad2(r.set.hour)}:${pad2(r.set.minute)}</span> <span class="nw">昼の長さ ${len.hours}時間${len.minutes}分</span>`;
 }
 
 // ---- 都市のカード ----
@@ -118,8 +119,8 @@ function renderGrid() {
 }
 let lastMinute = "";
 function renderTimes(force) {
-  const inst = Temporal.Now.instant().add({ minutes: shiftMin });
-  renderHere(Temporal.Now.instant());
+  const inst = nowInstant().add({ minutes: shiftMin });
+  renderHere(nowInstant());
   const minuteKey = `${Math.floor(inst.epochMilliseconds / 60000)}|${hours}`;
   if (!force && minuteKey === lastMinute) return;
   lastMinute = minuteKey;
@@ -148,7 +149,7 @@ function renderShift() {
   if (shiftMin === 0) { out.textContent = "現在"; return; }
   const a = Math.abs(shiftMin), h = Math.floor(a / 60), m = a % 60;
   const span = (h ? `${h}時間` : "") + (m ? `${m}分` : "");
-  const jst = inZone(Temporal.Now.instant().add({ minutes: shiftMin }), "Asia/Tokyo");
+  const jst = inZone(nowInstant().add({ minutes: shiftMin }), "Asia/Tokyo");
   out.textContent = `${span}${shiftMin > 0 ? "後" : "前"}(日本 ${fmtDate(jst)} ${fmtTime(jst, false)})`;
 }
 $("wc-shift").addEventListener("input", (e) => {
@@ -251,4 +252,5 @@ renderHoursButtons();
 renderShift();
 renderGrid();
 everySecond(() => renderTimes(false));
+checkClock($("wc-check"), () => renderTimes(true));
 setInterval(() => { renderHereSun(); if (shiftMin) renderShift(); }, 60_000);
