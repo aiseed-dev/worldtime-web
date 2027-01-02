@@ -1,13 +1,20 @@
 {% extends "base.html.j2" %}
 {% block content %}
-<p>世界の各地の都市の現在の時刻を確認することができ、現地時間と日本時間との変換ができます。現地時間については、サマータイムを考慮しています。</p>
+<p class="lead">世界の各地の都市の現在の時刻を確認することができ、現地時間と日本時間との変換ができます。現地時間については、サマータイムを考慮しています。</p>
+
+<div class="home-search" role="search">
+  <label for="q">都市や国の名前で探す</label>
+  <input type="search" id="q" placeholder="例: とうきょう、New_York、フランス" autocomplete="off">
+  <div id="results"></div>
+</div>
 
 <h2>主要都市の現在時刻</h2>
 <ul class="clock-grid">
 {% for c in featured %}
   <li>
     <span class="city"><a href="/WorldTime/Location/{{ c.id }}">{{ c.name }}</a><span class="cc">{{ c.country }}</span></span>
-    <time data-clock data-fmt="mdhm" data-tz="{{ c.tz }}">--</time>
+    <time data-clock data-fmt="hm" data-tz="{{ c.tz }}">--:--</time>
+    <span data-clock data-fmt="md" data-tz="{{ c.tz }}"></span>
     <span data-abbr data-tz="{{ c.tz }}" data-std="{{ c.std }}" data-dst="{{ c.dst }}"></span>
     <span class="dstmark" data-dst-mark data-tz="{{ c.tz }}" title="サマータイム中" hidden>☀</span>
   </li>
@@ -60,4 +67,5 @@
 {% endblock %}
 {% block scripts %}
 <script type="module" src="/assets/js/clock.js?v={{ asset_ver }}"></script>
+<script type="module" src="/assets/js/search.js?v={{ asset_ver }}"></script>
 {% endblock %}

@@ -1,0 +1,15 @@
+{# 都市・国ページの先頭の「現在時刻」。id は location.js が書き込む先(変えるときは JS も)。
+   いちばん知りたいこと(今の時刻と日本との時差)を大きく、細かい情報は下にまとめる #}
+<section class="now" aria-label="{{ now_where }}の現在時刻">
+  <p class="now-where">{{ now_where }}の現在時刻{% if now_note %}<span class="now-note">{{ now_note }}</span>{% endif %}</p>
+  <p class="now-clock"><span class="now-time" id="currentTime">--:--:--</span><span class="now-abbr" id="tzname"></span></p>
+  <p class="now-date" id="currentDate"></p>
+  <p class="now-diff"><span id="zdiffHead">--</span><span class="now-dst" id="isdst" hidden></span></p>
+  <p class="now-jst">日本 <span id="currentTimej">--</span></p>
+  <dl class="now-facts">
+    <div><dt>タイムゾーン</dt><dd id="zname">{{ now_zone_label or "--" }}</dd></div>
+    <div><dt>日本時間との時差</dt><dd id="zjst">--</dd></div>
+    <div><dt>協定世界時との時差</dt><dd id="zutc">--</dd></div>
+  </dl>
+  <p class="now-desc" id="zdesc"></p>
+</section>

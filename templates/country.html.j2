@@ -2,20 +2,8 @@
 {% block content %}
 <noscript><p class="noscript-warn">時刻の表示には JavaScript が必要です。</p></noscript>
 
-<div class="localtime">
-  <div class="timenow">
-    現在時刻:
-    <span class="clockbig" id="currentTime">--:--:--</span><span class="tzabbr" id="tzname"></span><span class="dstflag" id="isdst"></span>
-    {% if multi %}<span class="muted">({{ featured.heading }})</span>{% endif %}
-  </div>
-  <ul>
-    <li>タイムゾーンの名称: <span id="zname">--</span></li>
-    <li>協定世界時との時差: <span id="zutc">--</span></li>
-    <li>日本時間との時差: <span id="zjst">--</span></li>
-  </ul>
-  <p id="zdesc"></p>
-  <p class="jst">現在の日本時間: <span id="currentTimej">--</span></p>
-</div>
+{% set now_where = country.name %}{% set now_note = featured.heading if multi else "" %}
+{% include "_now.html.j2" %}
 
 <h2>サマータイム情報</h2>
 <p id="dstinfo">--</p>

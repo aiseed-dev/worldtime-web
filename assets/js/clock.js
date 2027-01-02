@@ -1,5 +1,5 @@
 // ページ内の時計要素を毎秒更新する
-//   <time data-clock data-tz="Asia/Tokyo" data-fmt="hms|mdhm|full"></time>
+//   <time data-clock data-tz="Asia/Tokyo" data-fmt="hms|hm|md|mdhm|full"></time>
 //   <span data-abbr data-tz="..." data-std="EST" data-dst="EDT"></span>  略称
 //   <span data-off data-tz="..."></span>   UTC との時差 "+9"
 //   <span data-dst-mark data-tz="..."></span>  サマータイム中マーク
@@ -31,6 +31,8 @@ function render() {
     const zdt = zdtOf(now, el.dataset.tz, cache);
     const fmt = el.dataset.fmt || "hms";
     if (fmt === "hms") el.textContent = fmtHMS(zdt);
+    else if (fmt === "hm") el.textContent = fmtHM(zdt);
+    else if (fmt === "md") el.textContent = fmtMD(zdt);
     else if (fmt === "mdhm") el.textContent = `${fmtMD(zdt)} ${fmtHM(zdt)}`;
     else el.textContent = `${fmtDateJa(zdt)} ${fmtHMS(zdt)}`;
   }

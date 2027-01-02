@@ -16,9 +16,12 @@ const $ = (id) => document.getElementById(id);
 // ---- 現在時刻(毎秒) ----
 function tick() {
   const zdt = Temporal.Now.zonedDateTimeISO(TZ);
-  $("currentTime").textContent = `${fmtDateJa(zdt)} ${fmtHMS(zdt)}`;
+  $("currentTime").textContent = fmtHMS(zdt);
+  $("currentDate").textContent = fmtDateJa(zdt);
   $("tzname").textContent = zoneAbbr(zdt, tzn.std, tzn.dst);
-  $("isdst").textContent = zoneMeta(TZ).isDst(zdt) ? "サマータイム中" : "";
+  const dst = zoneMeta(TZ).isDst(zdt);
+  $("isdst").textContent = dst ? "サマータイム中" : "";
+  $("isdst").hidden = !dst;
   const jst = zdt.withTimeZone("Asia/Tokyo");
   $("currentTimej").textContent = `${fmtMDJa(jst)} ${fmtHM(jst)}`;
 }
@@ -33,6 +36,9 @@ function renderZoneInfo() {
   $("zutc").textContent = "UTC" + offsetString(zdt.offsetNanoseconds);
   const dj = jstDiffNs(zdt);
   $("zjst").textContent = "JST" + offsetString(dj);
+  $("zdiffHead").textContent = dj === 0
+    ? "日本と同じ時刻です"
+    : `日本より ${spanJa(dj)}${dj > 0 ? "進んでいます" : "遅れています"}`;
   let s;
   if (dj === 0) {
     s = `現在の日本と${place.name}との時差はありません。日本と同じ時刻です。`;

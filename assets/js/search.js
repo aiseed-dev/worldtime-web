@@ -46,4 +46,4 @@ async function onInput() {
 }
 
 input.addEventListener("input", onInput);
-input.focus();
+if (!input.closest(".home-search")) input.focus();  // トップでは勝手にキーボードを出さない
