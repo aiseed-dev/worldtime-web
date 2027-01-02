@@ -1,0 +1,15 @@
+{# 広い画面の右の列だけに出す「よく使われるページ」(K29)。狭い画面では出さない(本文の下に同じような一覧を重ねない)。
+   時刻は clock.js が入れる #}
+<nav class="side-links" aria-label="よく使われるページ">
+  <p class="side-links-title">よく使われるページ</p>
+  <ul class="side-cities">
+  {% for c in side_cities %}
+    <li><a href="/WorldTime/Location/{{ c.id }}">{{ c.name }}<time data-clock data-fmt="hm" data-tz="{{ c.tz }}">--:--</time></a></li>
+  {% endfor %}
+  </ul>
+  <ul class="side-tools">
+    <li><a href="/WorldTime/Meeting" class="ico ico-users">世界の会議時間の計算</a></li>
+    <li><a href="/WorldTime/ListOfCountries" class="ico ico-flag">世界の国と地域の一覧</a></li>
+    <li><a href="/Uc/Dst" class="ico ico-sun">サマータイムについて</a></li>
+  </ul>
+</nav>

@@ -52,6 +52,12 @@ FEATURED_IDS = [
     "America/Sao_Paulo", "Europe/Moscow",
 ]
 
+# 広い画面の右の列「よく使われるページ」の都市(K29)。アクセスの数ではなく、日本から調べることの多い都市を選んだもの
+SIDE_CITY_IDS = [
+    "America/New_York", "America/Los_Angeles", "Pacific/Honolulu", "Europe/London",
+    "Europe/Paris", "Asia/Seoul", "Asia/Bangkok", "Australia/Sydney",
+]
+
 # ホーム「人気海外旅行先」(旧サイトのまま)
 POPULAR = [
     ("ビーチリゾート", ["Pacific/Honolulu", "Pacific/Guam", "Pacific/Saipan",
@@ -221,6 +227,13 @@ def main():
         lstrip_blocks=True,
     )
 
+    def side_city(pid):
+        loc = by_id[pid]
+        tzn = timezones.get(loc["tz"]) or {}
+        return {"id": loc["id"], "name": loc["name"], "tz": loc["tz"],
+                "std": tzn.get("std", ""), "dst": tzn.get("dst", "")}
+    side_cities = [side_city(i) for i in SIDE_CITY_IDS]
+
     def render(template, path, **ctx):
         ctx.setdefault("asset_ver", ASSET_VER)
         ctx.setdefault("ad_kind", AD_KIND.get(template, "list"))
@@ -229,6 +242,7 @@ def main():
         ctx.setdefault("testflight_url", TESTFLIGHT_URL)
         ctx.setdefault("play_test_url", PLAY_TEST_URL)
         ctx.setdefault("android_group_url", ANDROID_GROUP_URL)
+        ctx.setdefault("side_cities", side_cities)
         url = "https://www.time-j.net/" + path.removesuffix("index.html").rstrip("/")
         ctx.setdefault("canonical", url)
         out(path, env.get_template(template).render(**ctx))

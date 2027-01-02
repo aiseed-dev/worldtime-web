@@ -29,7 +29,7 @@ gtag('js', new Date());
 gtag('config', 'G-NDMMVEGBQ4');
 </script>
 </head>
-{# 広告を休止している間(ads_enabled が偽)は、宣伝を本文の横の列(.side)に出す。広い画面では右、狭い画面では本文の下(K28) #}
+{# 広告を休止している間(ads_enabled が偽)は、案内の枠を本文の横の列(.side)に出す。広い画面では右(よく使われるページと一緒にスクロールしても残る)、狭い画面では本文の下(K28・K29)。アプリの案内(_promo)は本文の終わり #}
 {% set side = ad_kind and not ads_enabled %}
 <body{% if side %} class="has-side"{% endif %}>
 <header class="site-header">
@@ -58,15 +58,17 @@ gtag('config', 'G-NDMMVEGBQ4');
 <main>
 {% if header %}<h1>{{ header }}</h1>{% endif %}
 {% block content %}{% endblock %}
-{% if ad_kind and ads_enabled %}
+{% if ad_kind %}
 {% include "_promo.html.j2" %}
-{% include "_ads.html.j2" %}
+{% if ads_enabled %}{% include "_ads.html.j2" %}{% endif %}
 {% endif %}
 </main>
 {% if side %}
 <div class="side">
+<div class="side-sticky">
 {% include "_house_ad.html.j2" %}
-{% include "_promo.html.j2" %}
+{% include "_side_links.html.j2" %}
+</div>
 </div>
 {% endif %}
 </div>
@@ -78,6 +80,7 @@ gtag('config', 'G-NDMMVEGBQ4');
   </div>
 </footer>
 {% block scripts %}{% endblock %}
+{% if side %}<script type="module" src="/assets/js/clock.js?v={{ asset_ver }}"></script>{% endif %}
 {% if ad_kind and ads_enabled %}
 <script>
 document.querySelectorAll("ins.adsbygoogle").forEach(function (el) {

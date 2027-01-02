@@ -3,6 +3,7 @@
 // 取得失敗・データ無しの場合は欄ごと非表示のまま(時計機能に影響しない)。
 // weather 側の URL は小文字にそろっているので、取りに行くパスだけ小文字にする。
 import { ready, pad2, wday, fmtHM } from "/assets/js/timej.js";
+import { sunTimes } from "/assets/js/sun.js";
 
 await ready;
 
@@ -30,6 +31,70 @@ const SYM_JA = {
 };
 
 const METAR_MAX_AGE_H = 3;   // これより古い観測は出さない(通報の無い局は前回の値が残るため)
+
+// ---- 天気のアイコン(自分で描いた SVG。色は CSS の .wxi-*) ----
+const CLOUD = "M7 19h10a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7 11.5 3.75 3.75 0 0 0 7 19z";
+const SUN_RAYS = (cx, cy, r1, r2) => [0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
+  const t = (a * Math.PI) / 180;
+  const f = (n) => Math.round(n * 100) / 100;
+  return `M${f(cx + r1 * Math.cos(t))} ${f(cy + r1 * Math.sin(t))}L${f(cx + r2 * Math.cos(t))} ${f(cy + r2 * Math.sin(t))}`;
+}).join("");
+const WX_SVG = {
+  sun: `<circle class="wxi-sun" cx="12" cy="12" r="4.6"/><path class="wxi-ray" d="${SUN_RAYS(12, 12, 7, 9.5)}"/>`,
+  moon: `<path class="wxi-moon" d="M14.5 3.5a8.5 8.5 0 1 0 6 14.2A7 7 0 0 1 14.5 3.5z"/>`,
+  sunCloud: `<circle class="wxi-sun" cx="8.5" cy="8.5" r="3.6"/><path class="wxi-ray" d="${SUN_RAYS(8.5, 8.5, 5.4, 7.2)}"/>` +
+    `<path class="wxi-cloud" d="${CLOUD}" transform="translate(2.5 1.5) scale(.9)"/>`,
+  moonCloud: `<path class="wxi-moon" d="M9.5 2.5a6 6 0 1 0 5 9.8A5 5 0 0 1 9.5 2.5z"/>` +
+    `<path class="wxi-cloud" d="${CLOUD}" transform="translate(2.5 1.5) scale(.9)"/>`,
+  cloud: `<path class="wxi-cloud" d="${CLOUD}" transform="translate(0 -1)"/>`,
+  rain: `<path class="wxi-cloud" d="${CLOUD}" transform="translate(0 -4)"/><path class="wxi-rain" d="M8 17.5l-1 3M12 17.5l-1 3M16 17.5l-1 3"/>`,
+  thunder: `<path class="wxi-cloud" d="${CLOUD}" transform="translate(0 -4)"/><path class="wxi-bolt" d="M12.5 14.5 9.5 19h3l-1 3.5 3.5-5h-3l1-3z"/>`,
+  sleet: `<path class="wxi-cloud" d="${CLOUD}" transform="translate(0 -4)"/><path class="wxi-rain" d="M8 17.5l-1 3M16 17.5l-1 3"/><circle class="wxi-snow" cx="12" cy="19.2" r="1.2"/>`,
+  snow: `<path class="wxi-cloud" d="${CLOUD}" transform="translate(0 -4)"/><circle class="wxi-snow" cx="7.5" cy="18.5" r="1.2"/><circle class="wxi-snow" cx="12" cy="20" r="1.2"/><circle class="wxi-snow" cx="16.5" cy="18.5" r="1.2"/>`,
+  fog: `<path class="wxi-fog" d="M4 9h16M3 13h18M5 17h14"/>`,
+};
+function wxIcon(kind, night, label) {
+  if (night && kind === "sun") kind = "moon";
+  if (night && kind === "sunCloud") kind = "moonCloud";
+  const svg = WX_SVG[kind];
+  return svg ? `<svg class="wxi" viewBox="0 0 24 24" role="img" aria-label="${label}">${svg}</svg>` : "";
+}
+// met.no の記号 → アイコンの種類
+function symKind(code) {
+  const c = (code || "").replace(/_(day|night|polartwilight)$/, "");
+  if (!c) return "";
+  if (c.includes("thunder")) return "thunder";
+  if (c.includes("sleet")) return "sleet";
+  if (c.includes("snow")) return "snow";
+  if (c.includes("rain")) return "rain";
+  if (c === "fog") return "fog";
+  if (c === "cloudy") return "cloud";
+  if (c === "partlycloudy" || c === "fair") return "sunCloud";
+  if (c === "clearsky") return "sun";
+  return "";
+}
+// METAR → アイコンの種類
+function metarKind(wx, clouds) {
+  const s = wx || "";
+  if (s.includes("TS")) return "thunder";
+  if (/SN|SG|GR|GS/.test(s) && /RA|DZ/.test(s)) return "sleet";
+  if (/SN|SG/.test(s)) return "snow";
+  if (/RA|DZ|GR|GS/.test(s)) return "rain";
+  if (/FG|BR|HZ|FU/.test(s)) return "fog";
+  const order = { FEW: 1, SCT: 2, BKN: 3, OVC: 4 };
+  let worst = 0;
+  for (const c of clouds || []) worst = Math.max(worst, order[c.cover] ?? 0);
+  return ["sun", "sun", "sunCloud", "cloud", "cloud"][worst];
+}
+// 観測時刻が夜か(日の出前・日の入り後)
+function isNight(iso) {
+  if (place.lat == null || place.lng == null) return false;
+  const zdt = Temporal.Instant.from(iso).toZonedDateTimeISO(place.tz);
+  const r = sunTimes(zdt.toPlainDate(), place.lat, place.lng, place.tz);
+  if (r.polar) return r.polar === "night";
+  if (!r.rise || !r.set) return false;
+  return Temporal.ZonedDateTime.compare(zdt, r.rise) < 0 || Temporal.ZonedDateTime.compare(zdt, r.set) >= 0;
+}
 
 const symJa = (code) => SYM_JA[(code || "").replace(/_(day|night|polartwilight)$/, "")] || "";
 
@@ -93,16 +158,17 @@ async function renderCurrent(section) {
   if (!d || d.temp == null || !d.time) return;
   const ageH = Temporal.Now.instant().since(Temporal.Instant.from(d.time)).total("hours");
   if (ageH > METAR_MAX_AGE_H) return;
+  const sky = d.wx ? wxJa(d.wx) : cloudJa(d.clouds);
   const items = [];
-  items.push(`天気: ${d.wx ? wxJa(d.wx) : cloudJa(d.clouds)}`);
-  items.push(`気温: ${d.temp}°C`);
   const rh = humidity(d.temp, d.dewp);
-  if (rh != null) items.push(`湿度: ${rh}%`);
+  if (rh != null) items.push(`湿度 ${rh}%`);
   if (d.wspd_kt != null) {
-    items.push(`風: ${dirJa(d.wdir)} ${Math.round(d.wspd_kt * 0.514 * 10) / 10}m/s`);
+    items.push(`風 ${dirJa(d.wdir)} ${Math.round(d.wspd_kt * 0.514 * 10) / 10}m/s`);
   }
   section.querySelector(".wx-body").innerHTML =
-    `<p>${items.join("　")}</p>
+    `<div class="wx-now">${wxIcon(metarKind(d.wx, d.clouds), isNight(d.time), sky)}
+       <div><p class="wx-now-main"><span class="wx-sky">${sky}</span><span class="wx-temp">${d.temp}°C</span></p>
+       <p class="wx-now-sub">${items.join("　")}</p></div></div>
      <p class="muted">${localTime(d.time)} の空港の観測(METAR)。出典: aviationweather.gov</p>`;
   section.hidden = false;
 }
@@ -113,17 +179,19 @@ async function renderForecast(section) {
   const days = (d?.daily || []).filter(
     (day) => Temporal.PlainDate.compare(Temporal.PlainDate.from(day.date), today) >= 0);
   if (!days.length) return;   // 取得が止まって古い予報だけになったら隠す
-  let html = '<div class="scroll-x"><table class="list"><thead><tr>' +
-    "<th>日付</th><th>天気</th><th>最低/最高気温</th><th>降水量</th></tr></thead><tbody>";
+  // 1 日を 1 枚にして横に並べる(狭い画面は横に送る)
+  let html = '<ul class="wx-days">';
   for (const day of days) {
     const pd = Temporal.PlainDate.from(day.date);
-    html += `<tr><td>${pd.month}/${pd.day}(${wday(pd)})</td>` +
-      `<td>${symJa(day.sym) || "-"}</td>` +
-      `<td>${day.tmin}°C / ${day.tmax}°C</td>` +
-      `<td>${day.pre > 0 ? day.pre + "mm" : "-"}</td></tr>`;
+    const sky = symJa(day.sym);
+    html += `<li><span class="wx-d">${pd.month}/${pd.day}(${wday(pd)})</span>` +
+      `${wxIcon(symKind(day.sym), false, sky)}` +
+      `<span class="wx-s">${sky || "-"}</span>` +
+      `<span class="wx-t"><span class="wx-max">${Math.round(day.tmax)}°</span> / <span class="wx-min">${Math.round(day.tmin)}°</span></span>` +
+      `<span class="wx-p">${day.pre > 0 ? day.pre + "mm" : "-"}</span></li>`;
   }
-  html += "</tbody></table></div>" +
-    `<p class="muted">予報データ: MET Norway (CC BY 4.0)、発表 ${localTime(d.updated)}(現地時間)</p>`;
+  html += "</ul>" +
+    `<p class="muted">最高 / 最低気温(°C)と降水量。予報データ: MET Norway (CC BY 4.0)、発表 ${localTime(d.updated)}(現地時間)</p>`;
   section.querySelector(".wx-body").innerHTML = html;
   section.hidden = false;
 }

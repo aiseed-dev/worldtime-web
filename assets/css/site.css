@@ -373,6 +373,45 @@ input#q {
 .ad-multiplex { margin-top: 1rem; }
 @media (max-width: 1000px) { .ad-wide-only { display: none !important; } }
 
+/* ---- 天気のアイコン(weather.js、K30) ---- */
+.wxi { width: 1.6em; height: 1.6em; vertical-align: middle; flex: none; }
+.wxi-sun { fill: #f6b400; }
+.wxi-ray, .wxi-rain, .wxi-fog { fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.wxi-ray { stroke: #f6b400; }
+.wxi-moon { fill: #f2c94c; }
+.wxi-cloud { fill: #d5dbe1; stroke: #8593a1; stroke-width: 1; }
+.wxi-rain { stroke: #3b82f6; }
+.wxi-bolt { fill: #f59e0b; }
+.wxi-snow { fill: #7fb2f0; }
+.wxi-fog { stroke: #8593a1; }
+.wx-now { display: flex; align-items: center; gap: .9rem; }
+.wx-now .wxi { width: 3.6rem; height: 3.6rem; }
+.wx-now p { margin: 0; }
+.wx-now-main { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+.wx-sky { font-weight: 700; font-size: 1.15rem; }
+.wx-temp { font-weight: 700; font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.wx-now-sub { color: var(--muted); }
+.wx-days {
+  list-style: none; margin: .4rem 0; padding: 0 0 .3rem;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(5.6rem, 1fr); gap: .4rem;
+  overflow-x: auto; scroll-snap-type: x proximity;
+}
+.wx-days li {
+  display: flex; flex-direction: column; align-items: center; gap: .1rem;
+  padding: .5rem .3rem; border: 1px solid var(--line); border-radius: 10px;
+  text-align: center; scroll-snap-align: start; line-height: 1.35;
+}
+.wx-days .wxi { width: 2.4rem; height: 2.4rem; margin: .15rem 0; }
+.wx-d { font-weight: 700; font-size: .9rem; }
+.wx-s { font-size: .8rem; color: var(--muted); min-height: 2.2em; display: flex; align-items: center; }
+.wx-t { font-variant-numeric: tabular-nums; font-size: .95rem; }
+.wx-max { color: var(--accent); font-weight: 700; }
+.wx-min { color: var(--brand); font-weight: 700; }
+.wx-p { font-size: .8rem; color: var(--muted); }
+@media (prefers-color-scheme: dark) {
+  .wxi-cloud { fill: #9aa6b2; stroke: #c5ced6; }
+}
+
 /* ---- 横の列(宣伝、K28) ---- */
 /* 狭い画面: 本文の下に本文と同じ幅で並べる */
 .side { max-width: var(--maxw); margin: 0 auto; padding: 0 1rem 1rem; }
@@ -380,6 +419,7 @@ input#q {
 .side .house-ad { background: var(--brand-light); border-color: var(--brand); }
 .side .house-ad .promo-title { font-size: 1.1rem; color: var(--brand); }
 .side .house-ad .promo-links a { background: var(--brand); color: var(--bg); font-weight: 700; }
+.side-links { display: none; }
 /* 右に余白がある画面: 本文の右に列を置き、スクロールしても見えるように */
 @media (min-width: 1240px) {
   body.has-side { --sidew: 290px; --layoutw: calc(var(--maxw) + var(--sidew) + 1.5rem); }
@@ -389,12 +429,24 @@ input#q {
     column-gap: 1.5rem; max-width: var(--layoutw); margin: 0 auto;
   }
   body.has-side main { margin: 0; max-width: none; }
-  body.has-side .side {
-    margin: 0; padding: 1.6rem 1rem 1rem 0;
-    position: sticky; top: 0; align-self: start;
-    max-height: 100vh; overflow-y: auto;
+  body.has-side .side { margin: 0; padding: 1.6rem 1rem 1rem 0; }
+  /* 案内の枠とよく使われるページはスクロールしても上に残す */
+  .side-sticky { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-top: .6rem; margin-top: -.6rem; }
+  .side-sticky .promo:first-child { margin-top: 0; }
+  /* よく使われるページ(K29) */
+  .side-links { display: block; margin: 1rem 0; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 10px; }
+  .side-links-title { margin: 0 0 .4rem; font-weight: 700; }
+  .side-links ul { list-style: none; margin: 0; padding: 0; }
+  .side-cities { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .5rem; }
+  .side-cities a {
+    display: flex; flex-direction: column; padding: .3rem .5rem; border-radius: 8px;
+    background: var(--brand-light); text-decoration: none; font-size: .85rem; line-height: 1.3;
   }
-  .side .promo:first-child { margin-top: 0; }
+  .side-cities a:hover { outline: 1px solid var(--brand); }
+  .side-cities time { color: var(--ink); font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .side-tools { margin-top: .6rem !important; font-size: .9rem; }
+  .side-tools li { padding: .15rem 0; }
+  .side-tools .ico::before { background: var(--brand); }
 }
 
 /* ---- フッター ---- */
