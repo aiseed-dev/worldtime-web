@@ -126,10 +126,14 @@ PLAY_TEST_URL = None       # 世界時計テスト版: Android(Google Play の�
 ANDROID_GROUP_URL = None   # 新しい Android アプリの協力者が入る Google グループ。None の間は /app/test の欄と広告の枠の案内を出さない
 # 世界時計の Android 版(APK)を /app で配る(K25)。None の間は /app の欄も、/app/test と広告の枠の案内も出さない。
 # ファイルはリポジトリに入れず、deb2 の /srv/timej/download/ に置く(rsync --delete で消えない。Caddy が /app/download/ をそこへつなぐ)
-# ビルド 20 の APK(SHA-256 361f8e89…)は配らない(2027-01-02、Play の自動保護で Play 以外から入れると使えなかった)。
-# 作り直した APK が届いたら、dict(file=, version=, size=, size_round=, bytes=, sha256=) を入れる
-APK = None
-APK_INSTALL_NOTES = False   # 「提供元のアプリを許可」「上書きで入れられる」の 2 文。Worldtime 管理者が実機で確かめてから True
+# 1.2.0(ビルド 22)。Worldtime 管理者から 2027-01-02(Play の自動保護の検査なし、署名は assetlinks.json と同じ)。大きさと SHA-256 はこちらでも確認。
+# ビルド 20・21 の APK は配らない
+APK = dict(file="worldtime-1.2.0.apk", version="1.2.0", size="93.1 MB", size_round="93 MB",
+           bytes="93,084,337",
+           sha256="6fe7c222fb30091d1eeafdb56205fd576a480f553c923661fc22705a7fa51998")
+# 「提供元のアプリを許可」と「今の世界時計が入っている場合は、上書きで入ります」(Worldtime 管理者が True でよいと 2027-01-02)。
+# 「お気に入りやリマインダーは残る」は、上書きを実機で確かめるまで書かない
+APK_INSTALL_NOTES = True
 ADS_ENABLED = False
 
 # 広告の組合せ(templates/_ads.html.j2)。旧サイトのページ種別ごとの配置に合わせる
