@@ -125,9 +125,11 @@ TESTFLIGHT_URL = "https://testflight.apple.com/join/t1dWPyGc"  # 世界時計テ
 PLAY_TEST_URL = None       # 世界時計テスト版: Android(Google Play のオープン テスト)。Android は time-j.net の APK で配る予定なので、今は None のまま
 ANDROID_GROUP_URL = None   # 新しい Android アプリの協力者が入る Google グループ。None の間は /app/test の欄と広告の枠の案内を出さない
 # 世界時計の Android 版(APK)を /app で配る(K25)。None の間は /app の欄も、/app/test と広告の枠の案内も出さない。
-# 例: dict(file="worldtime-1.2.0.apk", version="1.2.0", size="58.3 MB", sha256="ab12…")
 # ファイルはリポジトリに入れず、deb2 の /srv/timej/download/ に置く(rsync --delete で消えない。Caddy が /app/download/ をそこへつなぐ)
-APK = None
+# 1.2.0(ビルド 20)。Worldtime 管理者から 2027-01-02。署名は assetlinks.json と同じ、大きさと SHA-256 はこちらでも確認
+APK = dict(file="worldtime-1.2.0.apk", version="1.2.0", size="93.1 MB", size_round="93 MB",
+           bytes="93,117,105",
+           sha256="361f8e89cd5ac24e8c524cbccf253f25d0a134b072645d284a5cf6b20b278dc1")
 APK_INSTALL_NOTES = False   # 「提供元のアプリを許可」「上書きで入れられる」の 2 文。Worldtime 管理者が実機で確かめてから True
 ADS_ENABLED = False
 

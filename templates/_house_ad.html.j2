@@ -3,7 +3,7 @@
    謝礼・特典に読める言葉は入れない(テスター募集、Apple 審査ガイドライン 2.2) #}
 {% if testflight_url or play_test_url %}
 {% set tester_ad = ("テスト版の案内",
-   "世界時計 1.2.0 を先に試せます" if play_test_url else "iPhone・iPad で世界時計 1.2.0 を先に試せます",
+   "世界時計 1.2.0 を先に試せます" if (play_test_url or apk) else "iPhone・iPad で世界時計 1.2.0 を先に試せます",
    "登録は要りません。気づいたことを教えてください。", "/app/test", "テスト版を入れる") %}
 {% else %}
 {% set tester_ad = ("テスター募集", "世界時計アプリを試してくれる方を募集しています",

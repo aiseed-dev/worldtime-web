@@ -29,7 +29,7 @@
 <p class="app-join"><a class="app-join-button" href="/app/download/{{ apk.file }}" download>ダウンロード</a></p>
 <dl class="apk-meta">
   <dt>ファイル</dt><dd>{{ apk.file }}</dd>
-  <dt>大きさ</dt><dd>{{ apk.size }}</dd>
+  <dt>大きさ</dt><dd>{{ apk.size }}({{ apk.bytes }} バイト)</dd>
   <dt>SHA-256</dt><dd><code>{{ apk.sha256 }}</code></dd>
 </dl>
 {% if apk_install_notes %}
@@ -43,7 +43,7 @@
 
 {# テスト版の URL は直接置かず /app/test へ(K24) #}
 {% if testflight_url or play_test_url %}
-<p class="app-test-link">{% if not play_test_url %}iPhone・iPad で、{% endif %}新しい 1.2.0 を先に試せます。<a href="/app/test">テスト版のページへ</a></p>
+<p class="app-test-link">{% if not (play_test_url or apk) %}iPhone・iPad で、{% endif %}新しい 1.2.0 を先に試せます。<a href="/app/test">テスト版のページへ</a></p>
 {% else %}
 <p class="app-test-link">公開前の新しい版を試してくれる方を募集しています。<a href="/app/test">テスター募集のページへ</a></p>
 {% endif %}

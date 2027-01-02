@@ -18,7 +18,11 @@
 <p>登録は要りません。リンクから入れて、使ってみてください。</p>
 <p class="app-join">
   {{ join_button(testflight_url, "iPhone・iPad で試す") }}
+{% if apk and not play_test_url %}
+  <a class="app-join-button" href="/app/download/{{ apk.file }}" download>Android で試す(APK)</a>
+{% else %}
   {{ join_button(play_test_url, "Android で試す") }}
+{% endif %}
 </p>
 </div>
 <figure class="app-qr">
@@ -31,10 +35,15 @@
   <li>iPhone・iPad: iOS 16 以降(今の TestFlight の条件)。先に App Store から Apple のアプリ「TestFlight」を入れてください。</li>
 {% if play_test_url %}
   <li>Android: 「テスターになる」を押すと、Google Play から入れられます。</li>
+{% elif apk %}
+  <li>Android: Android 7.0 以降。「Android で試す」を押すと、APK のファイル(約 {{ apk.size_round }})をダウンロードします。ダウンロードしたファイルを開いて入れてください。ファイルの大きさと SHA-256 は<a href="/app#download">アプリの紹介のページ</a>にあります。</li>
+{% if apk_install_notes %}
+  <li>Android: 開いたときに確認が出たら、使っているブラウザに「この提供元のアプリを許可」を出してください。Google Play の版が入っている端末には、上書きで入れられます。お気に入りやリマインダーは残ります。</li>
+{% endif %}
 {% else %}
   <li>Android: 準備中です。準備ができしだい、Discord「time-j.net」の「アプリを試す」でお知らせします。</li>
 {% endif %}
-  <li>今のアプリが入っている場合は、テスト版に置き換わります。</li>
+  <li>iPhone・iPad では、今のアプリが入っている場合、テスト版に置き換わります。</li>
 </ul>
 <h3>試してほしいこと</h3>
 <ul>
@@ -63,9 +72,6 @@
   <li>下のボタンから Discord のコミュニティ「time-j.net」に入ってください。登録は要りません。</li>
   <li>準備ができしだい、「アプリを試す」のチャンネルにテスト版のリンクを貼ります。リンクから入れて、使ってみてください。</li>
   <li>「time-j.net」は、気象・時間・暦について話すコミュニティです。アプリを試さない方も参加できます。</li>
-{% if apk %}
-  <li>Android の方は、世界時計 {{ apk.version }} を<a href="/app#download">このサイトからダウンロード</a>して試せます。</li>
-{% endif %}
 </ul>
 {% endif %}
 <p class="app-join">
