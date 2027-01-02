@@ -1,7 +1,7 @@
 // Location(都市詳細)ページの動的部分
 // ページに埋め込まれた #placeData(DATA_CONTRACT.md §7)と Temporal のみで動く。
 import {
-  ready, pad2, fmtHMS, fmtDateJa, fmtMDJa, fmtHM,
+  ready, pad2, wday, fmtHMS, fmtDateJa, fmtMDJa, fmtHM,
   offsetString, spanJa, zoneMeta, zoneAbbr, nextTransition, jstDiffNs, everySecond, markSeason,
   nowIn, inZone, localToZoned,
 } from "/assets/js/timej.js";
@@ -230,18 +230,37 @@ function renderSun(date) {
     return;
   }
   const r = sunTimes(date, place.lat, place.lng, TZ);
-  const d = `${date.year}年${date.month}月${date.day}日`;
-  if (r.polar === "day") {
-    out.textContent = `${d}は白夜(太陽が沈みません)。`;
-  } else if (r.polar === "night") {
-    out.textContent = `${d}は極夜(太陽が昇りません)。`;
-  } else if (!r.rise || !r.set) {
-    out.textContent = `${d}の日の出・日の入りは計算できませんでした。`;
-  } else {
-    const len = r.rise.until(r.set);
-    out.textContent =
-      `${d}の日の出は ${fmtHM(r.rise)}、日の入りは ${fmtHM(r.set)}、昼の長さは約${len.hours}時間${len.minutes}分です。`;
+  const d = `${date.month}月${date.day}日(${wday(date)})`;
+  if (r.polar || !r.rise || !r.set) {
+    const t = r.polar === "day" ? "白夜 — 一日中、太陽が沈みません"
+      : r.polar === "night" ? "極夜 — 一日中、太陽が昇りません" : "日の出・日の入りを計算できませんでした";
+    out.innerHTML = `<p class="sun-head">${d}</p><p class="sun-polar ${r.polar === "night" ? "is-night" : ""}">${t}</p>`;
+    return;
   }
+  const len = r.rise.until(r.set);
+  const mins = (z) => z.hour * 60 + z.minute;
+  // 前の日と比べて昼が何分長い・短いか
+  const p = sunTimes(date.subtract({ days: 1 }), place.lat, place.lng, TZ);
+  let diff = "";
+  if (p.rise && p.set) {
+    const dm = Math.round(len.total("minutes") - p.rise.until(p.set).total("minutes"));
+    diff = dm === 0 ? "前日と同じ" : `前日より${Math.abs(dm)}分${dm > 0 ? "長い" : "短い"}`;
+  }
+  const a = mins(r.rise) / 14.4, b = mins(r.set) / 14.4; // 1440 分を 100% に
+  const today = nowIn(TZ);
+  const nowMark = today.toPlainDate().equals(date)
+    ? `<span class="sun-now" style="left:${(mins(today) / 14.4).toFixed(2)}%" title="今 ${fmtHM(today)}"></span>` : "";
+  const bar = b > a
+    ? `<span class="sun-day" style="left:${a.toFixed(2)}%;width:${(b - a).toFixed(2)}%"></span>`
+    : `<span class="sun-day" style="left:0;width:${b.toFixed(2)}%"></span><span class="sun-day" style="left:${a.toFixed(2)}%;right:0"></span>`;
+  out.innerHTML = `<p class="sun-head">${d}</p>
+    <div class="sun-tiles">
+      <p class="sun-tile"><span class="sun-k ico ico-sunrise">日の出</span><span class="sun-v">${fmtHM(r.rise)}</span></p>
+      <p class="sun-tile"><span class="sun-k ico ico-sunset">日の入り</span><span class="sun-v">${fmtHM(r.set)}</span></p>
+      <p class="sun-tile"><span class="sun-k">昼の長さ</span><span class="sun-v">${len.hours}<small>時間</small>${len.minutes}<small>分</small></span><span class="sun-s">${diff}</span></p>
+    </div>
+    <div class="sun-bar" role="img" aria-label="昼は${fmtHM(r.rise)}から${fmtHM(r.set)}まで">${bar}${nowMark}</div>
+    <div class="sun-scale" aria-hidden="true"><span>0時</span><span>6時</span><span>12時</span><span>18時</span><span>24時</span></div>`;
 }
 
 function setupSun() {

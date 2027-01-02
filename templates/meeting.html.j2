@@ -1,16 +1,25 @@
 {% extends "base.html.j2" %}
 {% block content %}
-<p>海外との会議やオンライン通話の時間調整に。都市を選ぶと、それぞれの都市の対応する時刻の一覧表を表示します。業務時間(9時〜18時)は色付きで表示されます。サマータイムを考慮しています。</p>
+<p>海外との会議やオンライン通話の時間調整に。都市を選ぶと、その日の24時間を都市ごとに横一列に並べます。時刻の列を押すと、全員のその時刻がそろって見えます。業務時間(9時〜18時)は色付きで、全員の業務時間に入る時刻には ✓ が付きます。サマータイムは、選んだ日のもので計算しています。</p>
 <noscript><p class="noscript-warn">このツールの利用には JavaScript が必要です。</p></noscript>
 
-<form class="convert" id="meetingform" action="#" onsubmit="return false">
-  <p class="meeting-date"><label for="m-date">日付</label><input type="date" id="m-date"></p>
-  <p>都市(最大4つ):</p>
-  {% for i in range(4) %}
-  <p><select class="m-city" data-slot="{{ i }}"></select></p>
-  {% endfor %}
-</form>
-<div id="meetingout"></div>
+<div class="mt-controls">
+  <p class="meeting-date"><label for="m-date">日付</label><input type="date" id="m-date"><button type="button" class="wc-btn" id="m-today">今日</button></p>
+  <div class="wc-add">
+    <label for="m-q" class="ico ico-plus">都市を追加</label>
+    <input type="search" id="m-q" placeholder="例: ロンドン、しどにー、India" autocomplete="off">
+    <ul id="m-cand" class="wc-cand"></ul>
+  </div>
+</div>
+<div id="meetingout" class="mt"></div>
+<div class="mt-picked" id="m-picked" aria-live="polite"></div>
+<p class="wc-actions">
+  <button type="button" class="wc-btn" id="m-copy">この時刻を文章でコピー</button>
+  <button type="button" class="wc-btn" id="m-share">このページのリンクをコピー</button>
+  <button type="button" class="wc-btn" id="m-reset">最初の都市に戻す</button>
+  <span id="m-msg" class="muted" role="status"></span>
+</p>
+<p class="muted small">いちばん上の都市の0時から24時間を並べます。都市の並びはこのブラウザに保存されます(サイトには送られません)。時刻は、このサイトが持つ最新の tz database で計算しています。</p>
 {% endblock %}
 {% block scripts %}
 <script type="module" src="/assets/js/meeting.js?v={{ asset_ver }}"></script>

@@ -86,6 +86,7 @@ h2.ico::before { width: 1.2em; height: 1.2em; border-radius: 0; background: var(
 .ico-flag { --ico: url(../icons/flag.svg); }
 .ico-search { --ico: url(../icons/search.svg); }
 .ico-plus { --ico: url(../icons/plus.svg); }
+.ico-sunset { --ico: url(../icons/sunset.svg); }
 .ico-close { --ico: url(../icons/close.svg); }
 .ico-expand { --ico: url(../icons/expand.svg); }
 .ico-thermo { --ico: url(../icons/thermo.svg); }
@@ -265,8 +266,6 @@ button {
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 button:hover { opacity: .9; }
 select { max-width: 100%; }
-#meetingform .m-city { width: 100%; max-width: 26rem; }
-#meetingform p { margin: .2rem 0; }
 .result { margin: .2rem 0 0; font-weight: 700; line-height: 1.7; }
 .result:empty { display: none; }
 
@@ -305,7 +304,6 @@ input[type="date"]:hover, input[type="time"]:hover { border-color: var(--brand);
   .conv-arrow { justify-self: center; transform: rotate(90deg); line-height: 1; }
 }
 .sun-date, .meeting-date { display: flex; align-items: center; gap: .6rem; margin: .5rem 0; font-weight: 700; }
-#meetingform .meeting-date { margin-bottom: .6rem; }
 
 /* ---- 検索 ---- */
 input#q {
@@ -643,3 +641,80 @@ dd.is-summer, dd.is-winter, p.is-summer, p.is-winter { display: inline-block; }
 .now:fullscreen .now-time { font-size: clamp(4rem, 18vw, 12rem); }
 .now:fullscreen .analog { width: min(40vh, 18rem); height: auto; }
 .now:fullscreen .now-facts, .now:fullscreen .now-desc { display: none; }
+
+/* ---- 会議時間の計算: 横一列のタイムライン(K36) ---- */
+.mt-controls { display: flex; flex-wrap: wrap; gap: .4rem 2rem; align-items: flex-start; margin: .6rem 0; }
+.mt-controls .meeting-date { margin: 0; }
+.mt-controls .wc-add { margin: 0; flex: 1 1 18rem; }
+.mt-scroll { border: 1px solid var(--line); border-radius: 10px; }
+.mt-table { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; min-width: 100%; }
+.mt-table th, .mt-table td { padding: 0; text-align: center; }
+.mt-table .mt-name {
+  position: sticky; left: 0; z-index: 2; background: var(--bg); text-align: left;
+  min-width: 9.5rem; max-width: 11rem; padding: .35rem .6rem; border-right: 1px solid var(--line); font-weight: 400;
+}
+.mt-table thead .mt-name { font-size: .8rem; color: var(--muted); }
+.mt-table tbody tr + tr > * { border-top: 1px solid var(--line); }
+.mt-city { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-city a { text-decoration: none; }
+.mt-sub { display: block; font-size: .75rem; color: var(--muted); }
+.mt-sub .is-summer, .mt-sub .is-winter { padding: 0 .2em; }
+.mt-ops { display: flex; align-items: center; gap: .3rem; margin-top: .15rem; }
+.mt-ops .wc-del { position: static; width: 1.4rem; height: 1.4rem; }
+.mt-top, .mt-base { font-size: .7rem; border: 1px solid var(--line); border-radius: 999px; padding: 0 .45rem; background: transparent; color: var(--muted); cursor: pointer; font-family: inherit; }
+.mt-base { border-color: var(--brand); color: var(--brand); cursor: default; }
+.mt-table thead th[data-col] button {
+  width: 100%; min-width: 2.5rem; height: 1.7rem; border: 0; background: transparent; cursor: pointer;
+  color: #1e7a3c; font-weight: 700; font: inherit; font-size: .85rem; position: relative;
+}
+.mt-now { font-size: .65rem; color: #fff; background: #c0392b; border-radius: 4px; padding: 0 .25em; margin-left: .1em; }
+.mt-table td { height: 2.9rem; min-width: 2.5rem; cursor: pointer; position: relative; border-left: 1px solid rgba(127,127,127,.12); line-height: 1.1; }
+.mt-table td.mt-work { background: var(--working); }
+.mt-table td.mt-awake { background: var(--bg); }
+.mt-table td.mt-night { background: #e3e7ef; color: #5a6478; }
+.mt-table td.mt-newday { border-left: 2px solid var(--brand); }
+.mt-h { font-size: 1.05rem; font-weight: 700; }
+.mt-m { font-size: .62rem; display: block; line-height: 1; }
+.mt-date { position: absolute; top: .1rem; left: .2rem; font-size: .6rem; color: var(--brand); font-weight: 700; }
+.mt-table td.is-sel, .mt-table thead th.is-sel { box-shadow: inset 2px 0 0 var(--brand), inset -2px 0 0 var(--brand); }
+.mt-table td.is-sel { filter: brightness(.93); }
+.mt-table thead th.is-sel { box-shadow: inset 2px 0 0 var(--brand), inset -2px 0 0 var(--brand), inset 0 2px 0 var(--brand); }
+.mt-table tbody tr:last-child td.is-sel { box-shadow: inset 2px 0 0 var(--brand), inset -2px 0 0 var(--brand), inset 0 -2px 0 var(--brand); }
+.mt-picked h2 { margin-top: 1.2rem; }
+.mt-ok { font-size: .8rem; font-weight: 700; color: #1e7a3c; border: 1px solid #1e7a3c; border-radius: 999px; padding: 0 .5rem; margin-left: .4rem; vertical-align: middle; }
+.mt-picked ul { list-style: none; padding: 0; margin: .4rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .5rem; }
+.mt-picked li { border: 1px solid var(--line); border-radius: 10px; padding: .45rem .7rem; }
+.mt-picked li.mt-work { background: var(--working); }
+.mt-picked li.mt-night { background: #e3e7ef; }
+.mt-pc { font-weight: 700; display: block; }
+.mt-pt { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mt-pd { color: var(--muted); font-size: .85rem; margin-left: .3rem; }
+@media (prefers-color-scheme: dark) {
+  .mt-table td.mt-night, .mt-picked li.mt-night { background: #0b101a; color: #8a94a8; }
+  .mt-table thead th[data-col] button, .mt-ok { color: #6fd08c; border-color: #6fd08c; }
+  .mt-table td.is-sel { filter: brightness(1.25); }
+}
+/* 都市ページの日の出・日の入り: 数字を大きく、1日の帯で昼の長さを */
+.sunbox { margin: .4rem 0 1rem; }
+.sun-head { font-weight: 700; margin: .2rem 0 .4rem; }
+.sun-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.sun-tile { margin: 0; border: 1px solid var(--line); border-radius: 12px; padding: .5rem .7rem; background: var(--brand-light); display: flex; flex-direction: column; }
+.sun-k { font-size: .85rem; color: var(--muted); display: flex; align-items: center; gap: .3rem; }
+.sun-v { font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.sun-v small { font-size: .85rem; font-weight: 600; margin: 0 .1em; }
+.sun-s { font-size: .8rem; color: var(--muted); }
+.sun-bar { position: relative; height: 1.1rem; margin-top: .8rem; border-radius: 999px; background: #2b3550; overflow: hidden; }
+.sun-day { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, #f7c873, #ffe8a3 50%, #f7c873); }
+.sun-now { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1.5px; background: #c0392b; border-radius: 2px; }
+.sun-scale { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-top: .15rem; }
+.sun-polar { font-size: 1.2rem; font-weight: 700; border-radius: 12px; padding: .7rem 1rem; background: #ffe8a3; color: #5a4200; margin: 0; }
+.sun-polar.is-night { background: #2b3550; color: #e6ebf5; }
+@media (max-width: 480px) {
+  .sun-v { font-size: 1.2rem; white-space: nowrap; }
+  .sun-v small { font-size: .7rem; margin: 0; }
+  .sun-s { font-size: .7rem; }
+  .sun-tile { padding: .45rem .5rem; }
+  .mt-table .mt-name { min-width: 6.8rem; max-width: 7.5rem; padding: .3rem .4rem; }
+  .mt-sub { font-size: .68rem; }
+  .mt-table td, .mt-table thead th[data-col] button { min-width: 2.2rem; }
+}

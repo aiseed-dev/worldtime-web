@@ -21,7 +21,7 @@
 
 <h2 class="ico ico-sunrise">日の出・日の入りの時間</h2>
 <p class="sun-date"><label for="sun-date">日付</label><input type="date" id="sun-date"></p>
-<p class="result" id="suncontent"></p>
+<div class="sunbox" id="suncontent" aria-live="polite"></div>
 
 {% if place.icao %}
 <section id="wx-current" data-icao="{{ place.icao }}" hidden>

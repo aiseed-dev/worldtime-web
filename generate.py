@@ -715,13 +715,6 @@ def main():
               l.get("lat"), l.get("lng")] for l in sorted(locations, key=lambda l: l["aiueo"])],
             ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8")
-    meeting = sorted(locations, key=lambda l: l["aiueo"])
-    (PUBLIC / "data").mkdir(parents=True, exist_ok=True)
-    (PUBLIC / "data" / "meeting.json").write_text(
-        json.dumps(
-            [[f'{l["name"]}({l["country"]})', l["id"], l["tz"]] for l in meeting],
-            ensure_ascii=False, separators=(",", ":")),
-        encoding="utf-8")
 
     # ---- Uc 記事 ----
     for tmpl_name, url_path, title in UC_PAGES:
