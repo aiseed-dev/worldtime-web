@@ -570,3 +570,11 @@ input#q {
   .a-tick-h, .a-hour, .a-min { stroke: #14171a; }
   .analog.is-night .a-face { fill: #0d1620; stroke: #3a4b5e; }
 }
+
+/* サマータイムについて: 世界の図と凡例 */
+.dst-map { margin: 1rem 0 1.5rem; }
+.dst-map img { display: block; max-width: 100%; height: auto; }
+.dst-map figcaption { font-size: .9rem; color: var(--muted); }
+.dst-legend { list-style: none; padding: 0; margin: .6rem 0; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
+.dst-legend li { display: flex; align-items: center; gap: .4rem; }
+.dst-sw { display: inline-block; width: 1em; height: 1em; border-radius: 3px; flex: none; }
