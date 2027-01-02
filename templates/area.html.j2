@@ -1,6 +1,6 @@
 {% extends "base.html.j2" %}
 {% block content %}
-<p>{{ area_name }}の国と地域のタイムゾーンの一覧を、国名のあいうえお順に表示しています。<span class="dstmark ico ico-sun" role="img" aria-label="太陽の印"></span> は、サマータイム期間中であることを示しています。</p>
+<p>{{ area_name }}の国と地域のタイムゾーンの一覧を、国名のあいうえお順に表示しています。<span class="season-key is-summer">夏時間</span> <span class="season-key is-winter">標準時間</span> サマータイムのある所は、略称と時差を、夏時間の間は暖色、標準時間(冬)の間は寒色で表示しています。</p>
 <noscript><p class="noscript-warn">現在時刻の表示には JavaScript が必要です。</p></noscript>
 <div class="scroll-x">
 <table class="list cards">
@@ -10,7 +10,6 @@
       <th>該当区域</th>
       <th>現在時刻</th>
       <th>UTCとの時差</th>
-      <th>サマータイム</th>
       <th>主要都市(場所)</th>
     </tr>
   </thead>
@@ -22,10 +21,8 @@
       <td data-label="現在時刻">
         <time data-clock data-fmt="mdhm" data-tz="{{ row.tz }}">--</time>
         <span data-abbr data-tz="{{ row.tz }}" data-std="{{ row.std }}" data-dst="{{ row.dst }}"></span>
-        <span class="dstmark ico ico-sun" role="img" aria-label="サマータイム中" data-dst-mark data-tz="{{ row.tz }}" title="サマータイム中" hidden></span>
       </td>
-      <td data-label="UTCとの時差">UTC<span data-off data-tz="{{ row.tz }}"></span></td>
-      <td data-label="サマータイム">{{ "導入" if row.has_dst else "なし" }}</td>
+      <td data-label="UTCとの時差"><span data-off data-prefix="UTC" data-tz="{{ row.tz }}">UTC</span></td>
       <td data-label="主要都市"><a href="/WorldTime/Location/{{ row.id }}">{{ row.name }}</a></td>
     </tr>
   {% endfor %}

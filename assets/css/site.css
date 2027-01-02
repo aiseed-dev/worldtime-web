@@ -80,7 +80,6 @@ h2.ico::before { width: 1.2em; height: 1.2em; border-radius: 0; background: var(
 .tool-list { list-style: none; padding: 0; }
 .tool-list li { padding: .25rem 0; }
 .tool-list li::before, .home-search label::before { background: var(--brand); }
-.dstmark.ico::before { margin: 0; color: var(--accent); background: var(--accent); }
 .ico-clock { --ico: url(../icons/clock.svg); }
 .ico-globe { --ico: url(../icons/globe.svg); }
 .ico-list { --ico: url(../icons/list.svg); }
@@ -237,7 +236,6 @@ table.wtable td.working { background: var(--working); }
 /* 横に送っても行の名前(現地時間・日本時間・UTC)が見えるように */
 table.wtable tbody th, table.wtable thead th:first-child { position: sticky; left: 0; z-index: 1; white-space: nowrap; }
 .next { margin-top: 1rem; font-weight: 700; color: var(--accent); }
-.dstmark { color: var(--accent); }
 time[data-clock] { font-variant-numeric: tabular-nums; }
 
 /* ---- フォーム ---- */
@@ -578,3 +576,15 @@ input#q {
 .dst-legend { list-style: none; padding: 0; margin: .6rem 0; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
 .dst-legend li { display: flex; align-items: center; gap: .4rem; }
 .dst-sw { display: inline-block; width: 1em; height: 1em; border-radius: 3px; flex: none; }
+
+/* サマータイムのある所の略称・時差: 夏時間は暖色、標準時間(冬)は寒色。ない所は色を付けない */
+.is-summer, .is-winter { border-radius: 4px; padding: 0 .3em; font-weight: 600; }
+.is-summer { color: #b4420b; background: #fdebd9; }
+.is-winter { color: #1f5fae; background: #e1ecfa; }
+.muted.is-summer, .muted.is-winter { font-weight: 600; }
+dd.is-summer, dd.is-winter, p.is-summer, p.is-winter { display: inline-block; }
+.season-key { font-size: .85em; white-space: nowrap; }
+@media (prefers-color-scheme: dark) {
+  .is-summer { color: #ffb37a; background: #4a2a14; }
+  .is-winter { color: #9cc6ff; background: #15304f; }
+}

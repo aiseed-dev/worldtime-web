@@ -1,11 +1,11 @@
 // ページ内の時計要素を毎秒更新する
 //   <time data-clock data-tz="Asia/Tokyo" data-fmt="hms|hm|md|mdhm|full"></time>
 //   <span data-abbr data-tz="..." data-std="EST" data-dst="EDT"></span>  略称
-//   <span data-off data-tz="..."></span>   UTC との時差 "+9"
-//   <span data-dst-mark data-tz="..."></span>  サマータイム中マーク
+//   <span data-off data-tz="..." data-prefix="UTC"></span>   UTC との時差 "UTC+9"
+//   略称と時差は、サマータイムのある所だけ夏(is-summer)は暖色、冬(is-winter)は寒色
 import {
   ready, fmtHMS, fmtHM, fmtMD, fmtDateJa,
-  offsetString, zoneMeta, zoneAbbr, everySecond,
+  offsetString, zoneAbbr, everySecond, markSeason,
 } from "/assets/js/timej.js";
 
 await ready;
@@ -13,7 +13,6 @@ await ready;
 const clocks = [...document.querySelectorAll("[data-clock]")];
 const abbrs = [...document.querySelectorAll("[data-abbr]")];
 const offs = [...document.querySelectorAll("[data-off]")];
-const marks = [...document.querySelectorAll("[data-dst-mark]")];
 
 function zdtOf(now, tz, cache) {
   let z = cache.get(tz);
@@ -39,14 +38,12 @@ function render() {
   for (const el of abbrs) {
     const zdt = zdtOf(now, el.dataset.tz, cache);
     el.textContent = zoneAbbr(zdt, el.dataset.std || "", el.dataset.dst || "");
+    markSeason(el, zdt);
   }
   for (const el of offs) {
     const zdt = zdtOf(now, el.dataset.tz, cache);
-    el.textContent = offsetString(zdt.offsetNanoseconds);
-  }
-  for (const el of marks) {
-    const zdt = zdtOf(now, el.dataset.tz, cache);
-    el.hidden = !zoneMeta(el.dataset.tz).isDst(zdt);
+    el.textContent = (el.dataset.prefix || "") + offsetString(zdt.offsetNanoseconds);
+    markSeason(el, zdt);
   }
 }
 

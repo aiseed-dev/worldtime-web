@@ -67,6 +67,22 @@ export function zoneMeta(tz) {
   return z;
 }
 
+// サマータイムのある所の季節: "summer"(夏時間中)/"winter"(標準時間中)。サマータイムのない所は null
+export function dstSeason(zdt) {
+  const meta = zoneMeta(zdt.timeZoneId);
+  if (!meta.variable) return null;
+  return meta.isDst(zdt) ? "summer" : "winter";
+}
+
+// 要素に季節の色のクラスを付ける(サマータイムのない所はどちらも外す)
+export function markSeason(el, zdt) {
+  const s = dstSeason(zdt);
+  el.classList.toggle("is-summer", s === "summer");
+  el.classList.toggle("is-winter", s === "winter");
+  if (s) el.title = s === "summer" ? "サマータイム(夏時間)中" : "標準時間(冬時間)中";
+  else el.removeAttribute("title");
+}
+
 // 略称の決定: DST 中なら dst 名、なければ "UTC+9" 形式でフォールバック
 export function zoneAbbr(zdt, std, dst) {
   const meta = zoneMeta(zdt.timeZoneId);

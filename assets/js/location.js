@@ -2,7 +2,7 @@
 // ページに埋め込まれた #placeData(DATA_CONTRACT.md §7)と Temporal のみで動く。
 import {
   ready, pad2, fmtHMS, fmtDateJa, fmtMDJa, fmtHM,
-  offsetString, spanJa, zoneMeta, zoneAbbr, nextTransition, jstDiffNs, everySecond,
+  offsetString, spanJa, zoneMeta, zoneAbbr, nextTransition, jstDiffNs, everySecond, markSeason,
 } from "/assets/js/timej.js";
 import { sunTimes } from "/assets/js/sun.js";
 
@@ -46,6 +46,7 @@ function tick() {
   $("currentTime").textContent = fmtHMS(zdt);
   $("currentDate").textContent = fmtDateJa(zdt);
   $("tzname").textContent = zoneAbbr(zdt, tzn.std, tzn.dst);
+  markSeason($("tzname"), zdt);
   const dst = zoneMeta(TZ).isDst(zdt);
   $("isdst").textContent = dst ? "サマータイム中" : "";
   $("isdst").hidden = !dst;
@@ -63,6 +64,7 @@ function renderZoneInfo() {
   $("zutc").textContent = "UTC" + offsetString(zdt.offsetNanoseconds);
   const dj = jstDiffNs(zdt);
   $("zjst").textContent = "JST" + offsetString(dj);
+  for (const id of ["zname", "zutc", "zjst"]) markSeason($(id), zdt);
   $("zdiffHead").textContent = dj === 0
     ? "日本と同じ時刻です"
     : `日本より ${spanJa(dj)}${dj > 0 ? "進んでいます" : "遅れています"}`;
@@ -174,6 +176,8 @@ function convertFrom(side) {
   writeSide(other, dst);
   $(`conv-${side}-abbr`).textContent = abbrOf(side, src);
   $(`conv-${other}-abbr`).textContent = abbrOf(other, dst);
+  markSeason($(`conv-${side}-abbr`), src);
+  markSeason($(`conv-${other}-abbr`), dst);
   const shifted = src.toPlainDateTime().toString() !== pdt.toString();
   $("conv-msg").textContent = shifted
     ? `${timeStr(pdt)} はサマータイムの切り替えで存在しない時刻なので、${timeStr(src)} として計算しました。`

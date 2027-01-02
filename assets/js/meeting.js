@@ -1,5 +1,5 @@
 // 会議時間計算: 複数都市の時刻対応表(Temporal でクライアント完結)
-import { ready, pad2, wday, zoneAbbr, offsetString } from "/assets/js/timej.js";
+import { ready, pad2, wday, zoneAbbr, offsetString, dstSeason } from "/assets/js/timej.js";
 
 await ready;
 
@@ -50,8 +50,9 @@ function render() {
   const names = new Map(cities.map(([name, id]) => [id, name]));
   let html = '<div class="scroll-x"><table class="wtable meeting"><thead><tr>';
   for (const id of picked) {
-    const z = Temporal.Now.zonedDateTimeISO(tzOf.get(id));
-    html += `<th>${names.get(id)}<br><span class="muted">UTC${offsetString(z.offsetNanoseconds)}</span></th>`;
+    const z = base.add({ hours: 12 }).withTimeZone(tzOf.get(id)); // 選んだ日の時差(今日の時差ではなく)
+    const season = dstSeason(z);
+    html += `<th>${names.get(id)}<br><span class="muted${season ? " is-" + season : ""}">UTC${offsetString(z.offsetNanoseconds)}</span></th>`;
   }
   html += "</tr></thead><tbody>";
   for (let h = 0; h < 24; h++) {
