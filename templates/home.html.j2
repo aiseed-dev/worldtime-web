@@ -8,10 +8,30 @@
   <div id="results"></div>
 </div>
 
-<h2 class="ico ico-clock">主要都市の現在時刻</h2>
-<ul class="clock-grid">
+<section class="wc" id="wc" aria-label="世界時計">
+<div class="wc-here">
+  <p class="wc-where"><span class="ico ico-clock" aria-hidden="true"></span><span id="wc-here-name">現在地</span>の現在時刻</p>
+  <p class="wc-time"><span id="wc-here-time">--:--:--</span></p>
+  <p class="wc-date" id="wc-here-date"></p>
+  <p class="wc-zone"><span id="wc-here-abbr"></span> <span id="wc-here-utc"></span> <span id="wc-here-sun"></span></p>
+  <div class="wc-tools">
+    <div class="wc-seg" role="group" aria-label="時刻の表示形式">
+      <button type="button" data-hours="24" aria-pressed="true">24時間</button><button type="button" data-hours="12" aria-pressed="false">12時間</button>
+    </div>
+    <button type="button" class="wc-btn ico ico-expand" id="wc-full">全画面</button>
+  </div>
+</div>
+
+<h2 class="ico ico-globe">世界の現在時刻</h2>
+<div class="wc-shift">
+  <label for="wc-shift">時刻を動かす</label>
+  <input type="range" id="wc-shift" min="-96" max="96" step="1" value="0" aria-describedby="wc-shift-out">
+  <output id="wc-shift-out" for="wc-shift">現在</output>
+  <button type="button" class="wc-btn" id="wc-now" hidden>現在に戻す</button>
+</div>
+<ul class="clock-grid wc-grid" id="wc-grid">
 {% for c in featured %}
-  <li>
+  <li data-id="{{ c.id }}">
     <span class="city"><a href="/WorldTime/Location/{{ c.id }}">{{ c.name }}</a><span class="cc">{{ c.country }}</span></span>
     <time data-clock data-fmt="hm" data-tz="{{ c.tz }}">--:--</time>
     <span data-clock data-fmt="md" data-tz="{{ c.tz }}"></span>
@@ -19,6 +39,18 @@
   </li>
 {% endfor %}
 </ul>
+<div class="wc-add">
+  <label for="wc-q" class="ico ico-plus">都市を追加</label>
+  <input type="search" id="wc-q" placeholder="例: パリ、ハワイ、America" autocomplete="off">
+  <ul id="wc-cand" class="wc-cand"></ul>
+</div>
+<p class="wc-actions">
+  <button type="button" class="wc-btn" id="wc-share">この時計のリンクをコピー</button>
+  <button type="button" class="wc-btn" id="wc-reset">最初の都市に戻す</button>
+  <span id="wc-msg" class="muted" role="status"></span>
+</p>
+<p class="muted small">都市の追加・削除は、このブラウザに保存されます(サイトには送られません)。時刻は、このサイトが持つ最新の tz database で計算しています。</p>
+</section>
 
 <h2 class="ico ico-map">地域から探す</h2>
 <ul class="region-grid">
@@ -67,4 +99,5 @@
 {% block scripts %}
 <script type="module" src="/assets/js/clock.js?v={{ asset_ver }}"></script>
 <script type="module" src="/assets/js/search.js?v={{ asset_ver }}"></script>
+<script type="module" src="/assets/js/worldclock.js?v={{ asset_ver }}"></script>
 {% endblock %}

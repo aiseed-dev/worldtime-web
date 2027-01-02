@@ -85,6 +85,9 @@ h2.ico::before { width: 1.2em; height: 1.2em; border-radius: 0; background: var(
 .ico-list { --ico: url(../icons/list.svg); }
 .ico-flag { --ico: url(../icons/flag.svg); }
 .ico-search { --ico: url(../icons/search.svg); }
+.ico-plus { --ico: url(../icons/plus.svg); }
+.ico-close { --ico: url(../icons/close.svg); }
+.ico-expand { --ico: url(../icons/expand.svg); }
 .ico-thermo { --ico: url(../icons/thermo.svg); }
 .ico-town { --ico: url(../icons/town.svg); }
 .ico-phone { --ico: url(../icons/phone.svg); }
@@ -588,3 +591,55 @@ dd.is-summer, dd.is-winter, p.is-summer, p.is-winter { display: inline-block; }
   .is-summer { color: #ffb37a; background: #4a2a14; }
   .is-winter { color: #9cc6ff; background: #15304f; }
 }
+
+/* ---- トップの世界時計(K35) ---- */
+.wc { margin: 1rem 0 1.5rem; }
+.wc-here {
+  border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem;
+  background: var(--brand-light); margin-bottom: 1rem;
+}
+.wc-here p { margin: .1rem 0; }
+.wc-where { color: var(--muted); font-size: .9rem; display: flex; align-items: center; gap: .35rem; }
+.wc-time { font-size: clamp(2.8rem, 11vw, 4.6rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: .01em; color: var(--ink); }
+.wc-date { font-size: 1.1rem; font-weight: 600; }
+.wc-zone { color: var(--muted); font-size: .9rem; display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: center; }
+.wc-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; align-items: center; }
+.wc-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.wc-seg button { border: 0; background: transparent; padding: .3rem .8rem; font: inherit; font-size: .85rem; color: var(--ink); cursor: pointer; }
+.wc-seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.wc-btn { border: 1px solid var(--line); background: var(--bg, #fff); color: var(--ink); border-radius: 999px; padding: .3rem .8rem; font: inherit; font-size: .85rem; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; }
+.wc-btn:hover, .wc-seg button:hover { border-color: var(--brand); }
+.wc-btn[hidden] { display: none; }
+.wc-shift { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .4rem 0 .6rem; font-size: .9rem; }
+.wc-shift input[type=range] { flex: 1 1 14rem; accent-color: var(--brand); }
+.wc-shift output { min-width: 12rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wc-grid li { position: relative; transition: background-color .3s; }
+.wc-grid li.is-night { background: #e4e9f3; }
+.wc-grid.is-shifted time { color: var(--brand); }
+.wc-grid .wc-j { display: block; font-size: .8rem; }
+.wc-del { position: absolute; top: .35rem; right: .35rem; border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: .2rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; opacity: .55; }
+.wc-del.ico::before { margin: 0; }
+.wc-del:hover, .wc-del:focus-visible { opacity: 1; background: var(--line); }
+.wc-grid .city { padding-right: 1.4rem; display: block; }
+.wc-add { position: relative; max-width: 26rem; margin: .6rem 0; }
+.wc-add label { display: flex; align-items: center; gap: .3rem; font-weight: 600; font-size: .9rem; margin-bottom: .2rem; }
+.wc-add input { width: 100%; }
+.wc-cand { list-style: none; margin: .3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.wc-cand button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: .25rem .7rem; font: inherit; font-size: .88rem; cursor: pointer; }
+.wc-cand button:hover { border-color: var(--brand); }
+.wc-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.wc:fullscreen { background: var(--bg, #fff); padding: 2rem; overflow: auto; }
+.wc:fullscreen .wc-time { font-size: clamp(4rem, 16vw, 11rem); }
+.wc:fullscreen .wc-add, .wc:fullscreen .wc-actions, .wc:fullscreen .wc-del, .wc:fullscreen > p.small { display: none; }
+@media (prefers-color-scheme: dark) {
+  .wc-grid li { background: #1c2636; }
+  .wc-grid li.is-night { background: #0b101a; }
+  .wc-btn { background: transparent; }
+}
+/* 都市ページの現在時刻: 日の出・日の入りと全画面 */
+.now-sun { color: var(--muted); font-size: .9rem; }
+.now-tools { margin-top: .3rem; }
+.now:fullscreen { background: var(--bg); padding: 3rem; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: .5rem; }
+.now:fullscreen .now-time { font-size: clamp(4rem, 18vw, 12rem); }
+.now:fullscreen .analog { width: min(40vh, 18rem); height: auto; }
+.now:fullscreen .now-facts, .now:fullscreen .now-desc { display: none; }

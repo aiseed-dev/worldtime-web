@@ -39,6 +39,30 @@ function markNight() {
   } else return;
   analog.classList.toggle("is-night", night);
 }
+// 今日の日の出・日の入り(現在時刻の下に。緯度経度のある都市ページだけ)
+function renderNowSun() {
+  const el = $("nowSun");
+  if (!el || place.lat == null || place.lng == null) return;
+  const r = sunTimes(nowIn(TZ).toPlainDate(), place.lat, place.lng, TZ);
+  if (r.polar) el.textContent = r.polar === "day" ? "今日は白夜です" : "今日は極夜です";
+  else if (r.rise && r.set) {
+    const len = r.rise.until(r.set);
+    el.textContent = `日の出 ${fmtHM(r.rise)} 日の入り ${fmtHM(r.set)}(昼 ${len.hours}時間${len.minutes}分)`;
+  } else return;
+  el.hidden = false;
+}
+// 現在時刻の欄を全画面に(掛け時計の代わりに)
+function setupFull() {
+  const b = $("nowFull"), box = document.querySelector("section.now");
+  if (!b || !box || !box.requestFullscreen) return;
+  b.hidden = false;
+  b.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen();
+  });
+  document.addEventListener("fullscreenchange", () => {
+    b.textContent = document.fullscreenElement ? "全画面をやめる" : "全画面";
+  });
+}
 
 // ---- 現在時刻(毎秒) ----
 function tick() {
@@ -243,7 +267,9 @@ setupConverters();
 setupSun();
 everySecond(tick);
 markNight();
-setInterval(markNight, 60_000);
+renderNowSun();
+setupFull();
+setInterval(() => { markNight(); renderNowSun(); }, 60_000);
 // オフセットが変わった時(サマータイム切替)に静的部分を作り直す
 let lastOffset = nowIn(TZ).offsetNanoseconds;
 setInterval(() => {

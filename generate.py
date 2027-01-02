@@ -470,6 +470,7 @@ def main():
             "id": loc["id"], "name": loc["name"], "tz": loc["tz"],
             "country": loc["country"],
             "std": tzn.get("std", ""), "dst": tzn.get("dst", ""),
+            "lat": loc.get("lat"), "lng": loc.get("lng"),
         }
 
     render(
@@ -705,6 +706,15 @@ def main():
                     {"label": "会議時間の計算", "url": None}],
     )
     n_pages += 1
+    # トップの「世界時計」(都市を選んで並べる、K35)の都市の一覧: [id, 名前, ふりがな, 国名, tz, 略称(標準), 略称(夏), 緯度, 経度]
+    (PUBLIC / "data").mkdir(parents=True, exist_ok=True)
+    (PUBLIC / "data" / "cities.json").write_text(
+        json.dumps(
+            [[l["id"], l["name"], l["aiueo"], l["country"], l["tz"],
+              (timezones.get(l["tz"]) or {}).get("std", ""), (timezones.get(l["tz"]) or {}).get("dst", ""),
+              l.get("lat"), l.get("lng")] for l in sorted(locations, key=lambda l: l["aiueo"])],
+            ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8")
     meeting = sorted(locations, key=lambda l: l["aiueo"])
     (PUBLIC / "data").mkdir(parents=True, exist_ok=True)
     (PUBLIC / "data" / "meeting.json").write_text(
