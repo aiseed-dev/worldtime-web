@@ -92,7 +92,7 @@ SPECIAL_COUNTRY_REDIRECTS = {
 
 # カウントダウン ニューイヤーの都市(地域ごと、新年の早い順を意識)
 NEWYEAR_AREAS = [
-    ("オセアニア・太平洋", ["Pacific/Kiritimati", "Pacific/Apia", "Pacific/Chatham",
+    ("オセアニア・太平洋", ["Pacific/Kiritimati", "Pacific/Chatham", "Pacific/Apia",
                             "Pacific/Tongatapu", "Pacific/Auckland", "Pacific/Fiji",
                             "Australia/Sydney", "Pacific/Guam", "Pacific/Honolulu",
                             "Pacific/Pago_Pago"]),
