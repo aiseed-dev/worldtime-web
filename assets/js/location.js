@@ -3,6 +3,7 @@
 import {
   ready, pad2, fmtHMS, fmtDateJa, fmtMDJa, fmtHM,
   offsetString, spanJa, zoneMeta, zoneAbbr, nextTransition, jstDiffNs, everySecond, markSeason,
+  nowIn, inZone, localToZoned,
 } from "/assets/js/timej.js";
 import { sunTimes } from "/assets/js/sun.js";
 
@@ -29,7 +30,7 @@ function drawAnalog(zdt) {
 // 日の出前・日の入り後は文字盤を夜の色に(緯度経度のある都市ページだけ)
 function markNight() {
   if (!analog || place.lat == null || place.lng == null) return;
-  const now = Temporal.Now.zonedDateTimeISO(TZ);
+  const now = nowIn(TZ);
   const r = sunTimes(now.toPlainDate(), place.lat, place.lng, TZ);
   let night;
   if (r.polar) night = r.polar === "night";
@@ -41,7 +42,7 @@ function markNight() {
 
 // ---- 現在時刻(毎秒) ----
 function tick() {
-  const zdt = Temporal.Now.zonedDateTimeISO(TZ);
+  const zdt = nowIn(TZ);
   drawAnalog(zdt);
   $("currentTime").textContent = fmtHMS(zdt);
   $("currentDate").textContent = fmtDateJa(zdt);
@@ -50,13 +51,13 @@ function tick() {
   const dst = zoneMeta(TZ).isDst(zdt);
   $("isdst").textContent = dst ? "サマータイム中" : "";
   $("isdst").hidden = !dst;
-  const jst = zdt.withTimeZone("Asia/Tokyo");
+  const jst = inZone(zdt, "Asia/Tokyo");
   $("currentTimej").textContent = `${fmtMDJa(jst)} ${fmtHM(jst)}`;
 }
 
 // ---- タイムゾーン情報(初期化時) ----
 function renderZoneInfo() {
-  const zdt = Temporal.Now.zonedDateTimeISO(TZ);
+  const zdt = nowIn(TZ);
   const isDst = zoneMeta(TZ).isDst(zdt);
   const abbr = zoneAbbr(zdt, tzn.std, tzn.dst);
   const longName = (isDst ? tzn.dst_name : tzn.std_name) || "";
@@ -83,13 +84,13 @@ function renderZoneInfo() {
 // ---- サマータイム情報 ----
 function renderDstInfo() {
   const el = $("dstinfo");
-  const zdt = Temporal.Now.zonedDateTimeISO(TZ);
+  const zdt = nowIn(TZ);
   const meta = zoneMeta(TZ);
   if (!tzn.has_dst && !meta.variable) {
     el.textContent = "サマータイム(夏時間)は実施していません。";
     return null;
   }
-  const tr = nextTransition(zdt);
+  const tr = nextTransition(TZ, zdt);
   if (!tr) {
     el.textContent = "サマータイム(夏時間)の切替予定はありません。";
     return null;
@@ -133,7 +134,7 @@ function reckonerTable(offsetNs, caption) {
 }
 
 function renderReckoner(tr) {
-  const zdt = Temporal.Now.zonedDateTimeISO(TZ);
+  const zdt = nowIn(TZ);
   let html = reckonerTable(zdt.offsetNanoseconds, "");
   if (tr && tr.offsetNanoseconds !== zdt.offsetNanoseconds) {
     // 300日以内に切替がある場合は切替後の表も表示(旧サイト同等)
@@ -171,8 +172,8 @@ function convertFrom(side) {
   const toTz = side === "l" ? "Asia/Tokyo" : TZ;
   const pdt = readSide(side);
   if (!pdt) return;
-  const src = pdt.toZonedDateTime(fromTz, { disambiguation: "compatible" });
-  const dst = src.withTimeZone(toTz);
+  const src = localToZoned(pdt, fromTz);
+  const dst = inZone(src, toTz);
   writeSide(other, dst);
   $(`conv-${side}-abbr`).textContent = abbrOf(side, src);
   $(`conv-${other}-abbr`).textContent = abbrOf(other, dst);
@@ -184,7 +185,7 @@ function convertFrom(side) {
     : "";
 }
 function setConvNow() {
-  const now = Temporal.Now.zonedDateTimeISO(TZ).round({ smallestUnit: "minute", roundingMode: "floor" });
+  const now = nowIn(TZ).round({ smallestUnit: "minute", roundingMode: "floor" });
   writeSide("l", now);
   convertFrom("l");
 }
@@ -222,7 +223,7 @@ function renderSun(date) {
 function setupSun() {
   const input = $("sun-date");
   if (!input) return;
-  const today = Temporal.Now.zonedDateTimeISO(TZ).toPlainDate();
+  const today = nowIn(TZ).toPlainDate();
   input.value = today.toString();
   renderSun(today);
   input.addEventListener("input", () => {
@@ -244,9 +245,9 @@ everySecond(tick);
 markNight();
 setInterval(markNight, 60_000);
 // オフセットが変わった時(サマータイム切替)に静的部分を作り直す
-let lastOffset = Temporal.Now.zonedDateTimeISO(TZ).offsetNanoseconds;
+let lastOffset = nowIn(TZ).offsetNanoseconds;
 setInterval(() => {
-  const o = Temporal.Now.zonedDateTimeISO(TZ).offsetNanoseconds;
+  const o = nowIn(TZ).offsetNanoseconds;
   if (o !== lastOffset) {
     lastOffset = o;
     renderZoneInfo();

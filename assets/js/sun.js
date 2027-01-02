@@ -1,6 +1,8 @@
 // 日の出・日の入り計算(NOAA の太陽位置アルゴリズム)
 // 旧 SunCalculator.cs の置き換え。精度は±数分程度。
 
+import { inZone } from "/assets/js/timej.js";
+
 const RAD = Math.PI / 180;
 
 function julianDay(y, m, d) {
@@ -56,9 +58,8 @@ function eventFor(date, lat, lng, tz, kind) {
     const utcDate = date.add({ days: shift });
     const r = eventMinutes(utcDate, lat, lng, kind);
     if (r.polar) return r;
-    const zdt = utcDate.toZonedDateTime("UTC")
-      .add({ seconds: Math.round(r.min * 60) })
-      .withTimeZone(tz);
+    const zdt = inZone(utcDate.toZonedDateTime("UTC")
+      .add({ seconds: Math.round(r.min * 60) }), tz);
     if (zdt.toPlainDate().equals(date)) return { zdt };
   }
   return { zdt: null };

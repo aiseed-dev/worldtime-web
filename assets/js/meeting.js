@@ -1,5 +1,5 @@
 // 会議時間計算: 複数都市の時刻対応表(Temporal でクライアント完結)
-import { ready, pad2, wday, zoneAbbr, offsetString, dstSeason } from "/assets/js/timej.js";
+import { ready, pad2, wday, offsetString, dstSeason, nowIn, inZone, localToZoned } from "/assets/js/timej.js";
 
 await ready;
 
@@ -15,7 +15,7 @@ async function init() {
   cities = await res.json();
 
   const dateInput = document.getElementById("m-date");
-  dateInput.value = Temporal.Now.plainDateISO("Asia/Tokyo").toString();
+  dateInput.value = nowIn("Asia/Tokyo").toPlainDate().toString();
   dateInput.addEventListener("input", render);
 
   for (const sel of form.querySelectorAll(".m-city")) {
@@ -39,9 +39,8 @@ function render() {
   }
   let base;
   try {
-    base = Temporal.PlainDate.from(document.getElementById("m-date").value)
-      .toPlainDateTime({ hour: 0 })
-      .toZonedDateTime(tzOf.get(picked[0]), { disambiguation: "compatible" });
+    base = localToZoned(Temporal.PlainDate.from(document.getElementById("m-date").value)
+      .toPlainDateTime({ hour: 0 }), tzOf.get(picked[0]));
   } catch {
     out.innerHTML = "<p>日付が正しくありません。</p>";
     return;
@@ -50,16 +49,17 @@ function render() {
   const names = new Map(cities.map(([name, id]) => [id, name]));
   let html = '<div class="scroll-x"><table class="wtable meeting"><thead><tr>';
   for (const id of picked) {
-    const z = base.add({ hours: 12 }).withTimeZone(tzOf.get(id)); // 選んだ日の時差(今日の時差ではなく)
+    const z = inZone(base.toInstant().add({ hours: 12 }), tzOf.get(id)); // 選んだ日の時差(今日の時差ではなく)
     const season = dstSeason(z);
     html += `<th>${names.get(id)}<br><span class="muted${season ? " is-" + season : ""}">UTC${offsetString(z.offsetNanoseconds)}</span></th>`;
   }
   html += "</tr></thead><tbody>";
   for (let h = 0; h < 24; h++) {
-    const t0 = base.add({ hours: h });
+    const i0 = base.toInstant().add({ hours: h });
+    const t0 = inZone(i0, tzOf.get(picked[0]));
     html += "<tr>";
     for (const id of picked) {
-      const t = t0.withTimeZone(tzOf.get(id));
+      const t = inZone(i0, tzOf.get(id));
       const work = t.hour >= 9 && t.hour < 18;
       const dayDiff = Temporal.PlainDate.compare(t.toPlainDate(), t0.toPlainDate());
       const mark = dayDiff > 0 ? " <small>翌日</small>" : dayDiff < 0 ? " <small>前日</small>" : "";

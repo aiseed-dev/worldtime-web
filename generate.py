@@ -3,10 +3,12 @@
 
 usage: python3 generate.py
 """
+import datetime as dt
 import hashlib
 import json
 import re
 import shutil
+import zoneinfo
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -136,6 +138,48 @@ APK = dict(file="worldtime-1.2.0.apk", version="1.2.0", size="93.1 MB", size_rou
 APK_INSTALL_NOTES = True
 ADS_ENABLED = False
 
+# ---- タイムゾーンの決まり(DESIGN.md K34) ----
+# 時刻はブラウザで計算するが、「いつ何時間ずれるか」はブラウザのデータではなく、この PC の tzdata
+# (Debian の tzdata パッケージ、/usr/share/zoneinfo)から書き出した表を使う。tzdata が更新されたら
+# 作り直して送るだけで、どのブラウザでも新しい決まりで計算される。
+TZDB_FROM = dt.datetime(2000, 1, 1, tzinfo=dt.timezone.utc)  # 表にする期間。外はブラウザのデータ
+TZDB_TO = dt.datetime(2041, 1, 1, tzinfo=dt.timezone.utc)
+# 手作業の補正: tzdata の更新が間に合わないとき(急な発表など)に、表の上に書く。
+# tz: 地点、start/end: UTC の時刻(end は無くてもよい=ずっと)、offset: UTC からのずれ。
+# tzdata に入ったら消す(消し忘れても、同じ値なら害はない)。
+# 例: dict(tz="America/Havana", start="2026-11-01T05:00Z", end="2027-11-07T05:00Z", offset="-04:00",
+#          note="キューバは冬時間に戻さない(2026-10 発表)")
+TZ_MANUAL = []
+# 都市の表の直し(data/locations.json も旧サイトの DB のまま)。国のページの区域のまとめ方
+# (kunibetsu: 1〜29 が区域の代表、100〜 がその区域の都市、genzone: 属する区域の代表)と見出し(area_note)。
+# カナダは 2026年に西部と中部の州が時計の切り替えをやめ、区域の分かれ方が変わった
+LOC_FIX = {
+    "America/Winnipeg": dict(area_note="東部時間(夏時間なし)", kunibetsu=4),
+    "America/Atikokan": dict(genzone="America/Winnipeg"),
+    "America/Rankin_Inlet": dict(area_note="中部時間", kunibetsu=5, genzone=""),
+    "America/Resolute": dict(genzone="America/Rankin_Inlet"),
+    "America/Edmonton": dict(area_note="中部時間(夏時間なし)", kunibetsu=6),
+    "America/Regina": dict(area_note="", kunibetsu=101, genzone="America/Edmonton"),
+    "America/Swift_Current": dict(genzone="America/Edmonton"),
+    "America/Cambridge_Bay": dict(area_note="山岳部時間", kunibetsu=7, genzone=""),
+    "America/Vancouver": dict(area_note="山岳部時間(夏時間なし)", kunibetsu=8),
+    "America/Dawson_Creek": dict(genzone="America/Vancouver"),
+    "America/Fort_Nelson": dict(genzone="America/Vancouver"),
+}
+# 略称と名前の直し(data/timezones.json は旧サイトの DB のままなので、決まりが変わった所を上書きする)
+TZ_NAMES = {
+    # 2026年、時計の切り替えをやめた(1年中同じ時刻)
+    **{z: dict(std="MST", std_name="山岳部時間", dst="", dst_name="") for z in ["America/Vancouver"]},
+    **{z: dict(std="CST", std_name="中部時間", dst="", dst_name="")
+       for z in ["America/Edmonton", "America/Yellowknife", "America/Inuvik"]},
+    **{z: dict(std="EST", std_name="東部時間", dst="", dst_name="")
+       for z in ["America/Winnipeg", "America/Rainy_River"]},
+    **{z: dict(std="WET", std_name="西ヨーロッパ時間", dst="", dst_name="")
+       for z in ["Africa/Casablanca", "Africa/El_Aaiun"]},
+    "America/Asuncion": dict(std="PYT", std_name="パラグアイ時間", dst="", dst_name=""),
+    "America/Havana": dict(std="CST", std_name="キューバ時間", dst="CDT", dst_name="キューバ夏時間"),
+}
+
 # 広告の組合せ(templates/_ads.html.j2)。旧サイトのページ種別ごとの配置に合わせる
 #   detail: 300x250 x2 + 970x90(広い画面のみ)+ 関連コンテンツ
 #   home  : 336x280 x2(2 つ目は広い画面のみ)+ 関連コンテンツ
@@ -201,6 +245,76 @@ CITY_COLS = [
 ]
 
 
+def _tz_links():
+    """tzdata の古い名前 → 今の名前(Antarctica/South_Pole など、Debian が別のパッケージに分けた名前のため)"""
+    links = {}
+    zi = Path("/usr/share/zoneinfo/tzdata.zi")
+    for line in zi.read_text(encoding="utf-8").splitlines():
+        if line.startswith("L "):
+            _, target, link = line.split()
+            links[link] = target
+    return links
+
+
+def tzdata_version():
+    first = Path("/usr/share/zoneinfo/tzdata.zi").read_text(encoding="utf-8").splitlines()[0]
+    return first.removeprefix("# version ").strip()
+
+
+def build_tzdb(zones):
+    """各地点の UTC からのずれの切り替えの表(分単位)。同じ表は 1 つにまとめる。
+    戻り値: (JSON 文字列, {地点: 今日から 2 年の間に切り替えがあるか})"""
+    links = _tz_links()
+    manual = {}
+    for m in TZ_MANUAL:
+        sign = -1 if m["offset"].startswith("-") else 1
+        hh, mm = m["offset"].lstrip("+-").split(":")
+        parse = lambda v: int(dt.datetime.fromisoformat(v.replace("Z", "+00:00")).timestamp())
+        manual.setdefault(m["tz"], []).append(
+            (parse(m["start"]), parse(m["end"]) if m.get("end") else 1 << 40, sign * (int(hh) * 3600 + int(mm) * 60)))
+    start, end = int(TZDB_FROM.timestamp()), int(TZDB_TO.timestamp())
+    now = int(dt.datetime.now(dt.timezone.utc).timestamp())
+    uniq, ids, table, changes = [], {}, {}, {}
+    for name in zones:
+        try:
+            zi = zoneinfo.ZoneInfo(name)
+        except zoneinfo.ZoneInfoNotFoundError:
+            zi = zoneinfo.ZoneInfo(links[name])
+        rules = manual.get(name, [])
+
+        def off(t):
+            for a, b, o in rules:
+                if a <= t < b:
+                    return o
+            return int(dt.datetime.fromtimestamp(t, zi).utcoffset().total_seconds())
+
+        t, o = start, off(start)
+        first, trans = o, []
+        while t < end:
+            n = min(t + 86400, end)
+            on = off(n)
+            if on != o:
+                lo, hi = t, n
+                while hi - lo > 1:
+                    mid = (lo + hi) // 2
+                    if off(mid) == o:
+                        lo = mid
+                    else:
+                        hi = mid
+                trans.append([hi // 60, on // 60])
+                o = on
+            t = n
+        changes[name] = any(now // 60 < tt < (now + 2 * 366 * 86400) // 60 for tt, _ in trans)
+        key = json.dumps([first // 60, trans], separators=(",", ":"))
+        if key not in ids:
+            ids[key] = len(uniq)
+            uniq.append([first // 60, trans])
+        table[name] = ids[key]
+    data = {"v": tzdata_version() + ("+手作業" if TZ_MANUAL else ""),
+            "from": start // 60, "to": end // 60, "s": uniq, "z": table}
+    return json.dumps(data, separators=(",", ":")), changes
+
+
 def load(name):
     with open(DATA / name, encoding="utf-8") as f:
         return json.load(f)
@@ -225,10 +339,22 @@ def out(path, html):
 
 def main():
     locations = load("locations.json")
+    for l in locations:
+        l.update(LOC_FIX.get(l["id"], {}))
     timezones = load("timezones.json")
     climate = load("climate.json")
     countries = load("countries.json")
     by_id = {l["id"]: l for l in locations}
+
+    # タイムゾーンの決まりの表(K34)。名前を直し、サマータイムの有無は表から決める
+    tzdb_json, tz_changes = build_tzdb(sorted({l["tz"] for l in locations} | {"Asia/Tokyo"}))
+    tzdb_url = f"/assets/tzdb/tzdb.{hashlib.md5(tzdb_json.encode()).hexdigest()[:8]}.json"
+    for z, names in TZ_NAMES.items():
+        if z in timezones:
+            timezones[z].update(names)
+    for z, tzn in timezones.items():
+        if z in tz_changes:
+            tzn["has_dst"] = 1 if tz_changes[z] else 0
 
     env = Environment(
         loader=FileSystemLoader(ROOT / "templates"),
@@ -246,6 +372,7 @@ def main():
 
     def render(template, path, **ctx):
         ctx.setdefault("asset_ver", ASSET_VER)
+        ctx.setdefault("tzdb_url", tzdb_url)
         ctx.setdefault("ad_kind", AD_KIND.get(template, "list"))
         ctx.setdefault("ads_enabled", ADS_ENABLED)
         ctx.setdefault("discord_invite", DISCORD_INVITE)
@@ -722,6 +849,8 @@ def main():
 
     # ---- アセット ----
     shutil.copytree(ROOT / "assets", PUBLIC / "assets")
+    (PUBLIC / "assets" / "tzdb").mkdir()
+    (PUBLIC / tzdb_url.lstrip("/")).write_text(tzdb_json, encoding="utf-8")
     # JS モジュール内の相互 import にもバージョンを付ける(キャッシュ更新のため)
     for js in (PUBLIC / "assets" / "js").glob("*.js"):
         code = js.read_text(encoding="utf-8")

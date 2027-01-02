@@ -2,7 +2,7 @@
 // データは weather.time-j.net の /data/world/ から fetch する。
 // 取得失敗・データ無しの場合は欄ごと非表示のまま(時計機能に影響しない)。
 // weather 側の URL は小文字にそろっているので、取りに行くパスだけ小文字にする。
-import { ready, pad2, wday, fmtHM } from "/assets/js/timej.js";
+import { ready, pad2, wday, fmtHM, inZone, nowIn } from "/assets/js/timej.js";
 import { sunTimes } from "/assets/js/sun.js";
 
 await ready;
@@ -89,7 +89,7 @@ function metarKind(wx, clouds) {
 // 観測時刻が夜か(日の出前・日の入り後)
 function isNight(iso) {
   if (place.lat == null || place.lng == null) return false;
-  const zdt = Temporal.Instant.from(iso).toZonedDateTimeISO(place.tz);
+  const zdt = inZone(Temporal.Instant.from(iso), place.tz);
   const r = sunTimes(zdt.toPlainDate(), place.lat, place.lng, place.tz);
   if (r.polar) return r.polar === "night";
   if (!r.rise || !r.set) return false;
@@ -149,7 +149,7 @@ async function getJson(path) {
 }
 
 function localTime(iso) {
-  const zdt = Temporal.Instant.from(iso).toZonedDateTimeISO(place.tz);
+  const zdt = inZone(Temporal.Instant.from(iso), place.tz);
   return `${zdt.month}/${zdt.day}(${wday(zdt)}) ${fmtHM(zdt)}`;
 }
 
@@ -175,7 +175,7 @@ async function renderCurrent(section) {
 
 async function renderForecast(section) {
   const d = await getJson(`/data/world/forecast/${section.dataset.place.toLowerCase()}.json`);
-  const today = Temporal.Now.plainDateISO(place.tz);
+  const today = nowIn(place.tz).toPlainDate();
   const days = (d?.daily || []).filter(
     (day) => Temporal.PlainDate.compare(Temporal.PlainDate.from(day.date), today) >= 0);
   if (!days.length) return;   // 取得が止まって古い予報だけになったら隠す

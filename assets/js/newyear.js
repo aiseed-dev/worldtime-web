@@ -1,14 +1,14 @@
 // カウントダウン ニューイヤー: 各都市の新年・初日の出までの残り時間
-import { ready, pad2, fmtHM, everySecond } from "/assets/js/timej.js";
+import { ready, pad2, fmtHM, everySecond, nowIn, localToZoned } from "/assets/js/timej.js";
 import { sunTimes } from "/assets/js/sun.js";
 
 await ready;
 
 // 次に迎える1月1日(すでに年が明けた都市はその年の1月1日を過ぎている → 表示は 0)
-const thisYear = Temporal.Now.zonedDateTimeISO("Asia/Tokyo").year;
+const thisYear = nowIn("Asia/Tokyo").year;
 const target = { year: thisYear + 1, month: 1, day: 1 };
 // 12月でなければ「今年の新年」を過ぎて久しいので、直近の新年(今年)を対象にカウント済み扱い
-const nowJst = Temporal.Now.zonedDateTimeISO("Asia/Tokyo");
+const nowJst = nowIn("Asia/Tokyo");
 if (nowJst.month === 1) target.year = thisYear; // 1月中は今年の新年(通過済み含む)を表示
 
 document.title = document.title.replace("ニューイヤー", `ニューイヤー ${target.year}`);
@@ -17,7 +17,7 @@ if (h1) h1.textContent = h1.textContent.replace("ニューイヤー", `ニュー
 
 const rows = [...document.querySelectorAll(".ny-row")].map((tr) => {
   const tz = tr.dataset.tz;
-  const ny = Temporal.PlainDateTime.from({ ...target, hour: 0 }).toZonedDateTime(tz);
+  const ny = localToZoned(Temporal.PlainDateTime.from({ ...target, hour: 0 }), tz);
   let sunrise = null;
   const lat = Number(tr.dataset.lat), lng = Number(tr.dataset.lng);
   if (Number.isFinite(lat) && Number.isFinite(lng)) {

@@ -37,6 +37,14 @@ python3 -m http.server 5041 --directory public
 
 `generate.py` が `assets/` の内容ハッシュ(md5 先頭8桁)をバージョン文字列として、HTML からの参照とJS モジュール間 `import` の両方に `?v=xxxxxxxx` を付与します。CSS/JS を変更してビルドすれば URL が変わるため、手動でのバージョン管理は不要です。
 
+## タイムゾーンの決まり(tzdata、K34)
+
+ビルドのたびに、この PC の tzdata(`/usr/share/zoneinfo`、Debian の `tzdata` パッケージ)から切り替えの表を書き出します(`public/assets/tzdb/`)。今の版は `head -1 /usr/share/zoneinfo/tzdata.zi` で分かります。
+
+- Debian が tzdata を更新したら(`apt` の更新で入る)、作り直していつもどおり push と rsync。どのブラウザでも新しい決まりで計算されます。
+- tzdata の更新を待てない急な変更(国が直前に発表したときなど)は、generate.py の `TZ_MANUAL` に手で書いて作り直します。tzdata に入ったら消します。
+- 決まりが変わって略称や区域のまとめ方が合わなくなったら、generate.py の `TZ_NAMES`(略称と名前)と `LOC_FIX`(国のページの区域)を直します。
+
 ## デプロイ(deb2)
 
 置き場所は deb2(DESIGN.md K19・§6)。Cloudflare Pages(worldtime-2e1.pages.dev)は使いません。

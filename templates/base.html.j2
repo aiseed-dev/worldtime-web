@@ -7,6 +7,7 @@
 <title>{{ title }}</title>
 <meta name="description" content="{{ description }}">
 <link rel="stylesheet" href="/assets/css/site.css?v={{ asset_ver }}">
+{% if tzdb_url %}<meta name="tzdb" content="{{ tzdb_url }}">{% endif %}
 <link rel="icon" href="/favicon.ico">
 {% if canonical %}
 <link rel="canonical" href="{{ canonical }}">
